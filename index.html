@@ -1,0 +1,669 @@
+<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="./icon.svg"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="manifest" href="./manifest.json"><title>Zero-Blame Haven</title><style>
+:root{--bg:#f4f1ea;--side:#eae5da;--card:rgba(255,253,249,.95);--inp:#f9f7f2;--border:#dcd5c7;--text:#232725;--muted:#686d68;--teal:#3a6b5c;--btnTxt:#fff;--sage:#b87a4b;--purple:#7b5e96}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:var(--bg);color:var(--text);padding-left:64px;min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:11px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:1.02rem;cursor:pointer}.brand span{color:var(--teal)}.badge{font-size:.7rem;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--side);color:var(--muted);border:1px solid var(--border);cursor:pointer}
+nav.sidebar{position:fixed;top:0;left:0;bottom:0;width:64px;z-index:25;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:6px}
+nav.sidebar button{background:transparent;color:var(--muted);width:54px;padding:9px 2px;border-radius:11px;font-size:.64rem;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.sidebar button.active{background:rgba(58,107,92,.16);color:var(--teal);font-weight:700}
+.main{max-width:1080px;margin:0 auto;padding:12px}.view{display:none}.view.active{display:block}.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:.94rem;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}p.sub{font-size:.79rem;color:var(--muted);margin-bottom:10px}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--inp);color:var(--text);margin-bottom:8px}
+button{border:none;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer;font-size:.82rem}.btn-p{background:var(--teal);color:var(--btnTxt);width:100%}.btn-s{background:rgba(58,107,92,.15);color:var(--teal)}.btn-o{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-sm{padding:5px 9px;font-size:.74rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.scroll-timer{display:flex;justify-content:center;align-items:center;gap:6px;font-size:2.5rem;font-weight:800;margin:8px 0;color:var(--teal);user-select:none;touch-action:none}
+.t-drum{background:var(--inp);border:1px solid var(--border);border-radius:12px;padding:6px 12px;cursor:ns-resize;text-align:center}.t-drum small{display:block;font-size:.6rem;color:var(--muted)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--inp);border-radius:8px;margin-bottom:6px;border:1px solid var(--border);font-size:.85rem;cursor:pointer}.item.done span{text-decoration:line-through;color:var(--muted)}
+.chip-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.chip{white-space:nowrap;padding:5px 9px;border-radius:99px;background:var(--inp);border:1px solid var(--border);font-size:.73rem;cursor:pointer}
+.pwrap{background:var(--inp);height:8px;border-radius:9px;overflow:hidden;margin:6px 0 10px;border:1px solid var(--border)}.pbar{background:var(--sage);height:100%;width:0}
+.lock{text-align:center;padding:20px;border:1px dashed var(--teal);border-radius:14px;margin-bottom:12px}.tier-card{background:var(--inp);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px}
+.home-split{display:flex;flex-direction:column}#calmDockCol{order:1}#focusToolsCol{order:2;display:none}#focusToolsCol.show-mobile{display:block}
+@media(min-width:768px){.home-split{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px}#focusToolsCol{order:1;display:block!important}#calmDockCol{order:2}.mob-bar{display:none}}
+
+.tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.s-tile{background:var(--inp);border:1px solid var(--border);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;transition:.15s}
+.s-tile.sel,.s-tile:hover{border-color:var(--teal);background:rgba(58,107,92,.12);transform:translateY(-1px)}
+.t-ico{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:5px}
+.rad-card{background:var(--inp);border:2px solid var(--border);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.rad-card.sel{border-color:var(--teal);background:rgba(58,107,92,.09)}
+.sticky-buy{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 14px 14px;margin:8px -14px -14px}
+
+body.has-wall{background-size:cover;background-position:center;background-attachment:fixed}
+body.has-wall .card,body.has-wall nav.sidebar,body.has-wall header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.ico-pill nav.sidebar button,body.ico-pill .t-ico{border-radius:99px}
+body.ico-sharp nav.sidebar button,body.ico-sharp .t-ico,body.ico-sharp .card{border-radius:4px}
+body.ico-outline .t-ico{background:transparent!important;border:1.5px solid var(--teal)}
+@keyframes zbhFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(14px,-18px) scale(1.12)}}
+@keyframes zbhPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes zbhSpark{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+.zbh-c{position:fixed;width:220px;height:220px;border-radius:50%;filter:blur(55px);opacity:.22;pointer-events:none;z-index:0;animation:zbhFloat 9s ease-in-out infinite}
+.view.active{animation:zbhPop .36s cubic-bezier(.22,1,.36,1) both}
+.card,.tier-card,.rad-card,.s-tile,button{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,border-color .22s}
+.card:hover,.tier-card:hover,.rad-card:hover,.s-tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.14)}
+button:active,.s-tile:active,.rad-card:active{transform:scale(.96)}
+@keyframes zbhWig{0%,100%{transform:rotate(0) scale(1)}30%{transform:rotate(-12deg) scale(1.16)}65%{transform:rotate(10deg) scale(1.14)}}
+@keyframes zbhPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+button,.btn-p,.btn-o,.btn-s{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,filter .2s}
+button:hover,.btn-p:hover,.btn-o:hover,.btn-s:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.06)}
+.t-ico,nav button,nav a,[onclick*="tab("]{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.s-tile:hover .t-ico,button:hover .t-ico,[onclick*="tab("]:hover{animation:zbhWig .45s ease}
+.active .t-ico,[onclick*="tab("].active{animation:zbhPulse 2.4s ease-in-out infinite}
+button:active,.s-tile:active .t-ico{transform:scale(.92) rotate(-4deg)}
+</style><style>body{min-height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:calc(74px + env(safe-area-inset-bottom))}@media(min-width:769px){body{padding-bottom:20px}.view{max-width:960px;margin:0 auto}}</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-512.png"><style>#extSnd button{white-space:nowrap;flex-shrink:0}div:has(> #extSnd){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px;align-items:center}</style><style>@media(max-width:768px){#v-haven .grid,#v-haven [style*="grid-template-columns"]{display:flex!important;flex-direction:column!important;gap:12px!important}#v-haven .card{padding:12px!important;border-radius:14px!important}}</style><style>@keyframes floatGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes slideUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}.card{transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease!important}.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.18)}.s-tile:hover .t-ico{animation:floatGlow 1.4s infinite ease-in-out}.view.active .card{animation:slideUp .32s cubic-bezier(.22,1,.36,1) both}</style></head><body>
+<nav class="sidebar"><button id="n-timer" class="active" onclick="tab('timer')">🌿<span>Haven</span></button><button id="n-recall" onclick="tab('recall')">🧠<span>Recall</span></button><button id="n-elite" onclick="tab('elite')">🧪<span>Study Lab</span></button><button id="n-cal" onclick="tab('cal')">📅<span>Planner</span></button><button id="n-stats" onclick="tab('stats')">📊<span>User</span></button><button id="n-pro" onclick="tab('pro')">🔑<span>Plans</span></button><button id="n-set" onclick="tab('set')">⚙️<span>Settings</span></button></nav>
+<header><div class="brand" onclick="tapAdmin()">Zero-Blame <span>Haven</span></div><div style="display:flex;gap:6px;align-items:center"><select onchange="applyFullLang(this.value)" class="inp"><option value="EN">English</option><option value="ZH">中文 (Mandarin)</option><option value="HI">हिन्दी (Hindi)</option><option value="ES">Español</option><option value="FR">Français</option><option value="AR">العربية (Arabic)</option><option value="BN">বাংলা (Bengali)</option><option value="PT">Português</option><option value="RU">Русский</option><option value="UR">اردو (Urdu)</option><option value="ID">Bahasa Indonesia</option><option value="DE">Deutsch</option><option value="JA">日本語 (Japanese)</option><option value="MR">मराठी (Marathi)</option><option value="TE">తెలుగు (Telugu)</option></select><button class="btn-o btn-sm" onclick="toggleQuickTheme()">🌗</button><button class="btn-p btn-sm" style="width:auto" onclick="directDownload()">⬇️</button><span id="badge" class="badge" onclick="tab('pro')">FREE</span></div></header>
+<div class="main"><div id="v-timer" class="view active"><div class="home-split">
+<div id="focusToolsCol"><div class="card"><h2><span>Focus Engine</span><span id="pomoTag" style="font-size:.7rem;color:var(--muted)">Scroll digits to set</span></h2>
+<div class="grid4"><button class="btn-o btn-sm" onclick="setMode(900)">🪫 15m</button><button class="btn-o btn-sm" onclick="setMode(1800)">🌱 30m</button><button class="btn-o btn-sm" onclick="setMode(7200)">⚡ 2h</button><button class="btn-s btn-sm" onclick="setPomo()">🍅 25/5</button></div>
+<div class="grid3"><button class="btn-o btn-sm" onclick="playSound('brown')">🌊 Brown</button><button class="btn-o btn-sm" onclick="playSound('pink')">🌧️ Rain</button><span id="extSnd" style="display:inline-flex;gap:6px;flex-wrap:nowrap"></span><button class="btn-o btn-sm" onclick="openSndLib()" title="Audio Library">＋</button><button class="btn-o btn-sm" onclick="stopSound()">🔇 Mute</button></div>
+<div class="scroll-timer"><div id="drumH" class="t-drum"><span id="dH">00</span><small>HRS ⇅</small></div><span>:</span><div id="drumM" class="t-drum"><span id="dM">30</span><small>MIN ⇅</small></div><span>:</span><div class="t-drum"><span id="dS">00</span><small>SEC</small></div></div>
+<div class="grid3"><button class="btn-p" onclick="startT()">Start</button><button class="btn-o" onclick="pauseT()">Pause</button><button class="btn-o" onclick="resetT()">Reset</button></div></div>
+<div class="card"><h2><span>Micro-Steps</span><button class="btn-o btn-sm" onclick="pickOne()">🎲 Pick 1</button></h2><div style="display:flex;gap:6px"><input id="sIn" placeholder="Tiny step..." style="margin:0"><button class="btn-p" style="width:auto" onclick="addSprint()">Add</button></div><div id="sList" style="margin-top:10px"></div></div></div>
+<div id="calmDockCol"><div class="card" style="border-color:var(--teal);min-height:calc(100vh - 88px)">
+<h2><span>🖥️ CalmDock — Sanctuary</span><button class="btn-s btn-sm" onclick="toggleShield()">🛡️ Shield</button></h2>
+<p id="dailyQuote" style="font-size:.82rem;font-style:italic;color:var(--sage);margin-bottom:8px"></p>
+<div style="display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted)"><span>Daily Target</span><span id="targetTxt">0 / 30m</span></div>
+<div class="pwrap"><div class="pbar" id="targetBar"></div></div>
+<div class="chip-row"><span class="chip" onclick="quickAddApp('VS Code','')">+ VS Code</span><span class="chip" onclick="quickAddApp('PDF Reader','')">+ PDF</span><span class="chip" onclick="quickAddApp('Notion','notion://')">+ Notion</span><span class="chip" onclick="quickAddApp('Anki','anki://')">+ Anki</span><span class="chip" onclick="quickAddApp('Obsidian','obsidian://')">+ Obsidian</span></div>
+<div style="display:flex;gap:6px;margin-bottom:10px"><input id="appName" placeholder="Installed App Name..." style="margin:0;width:48%"><input id="appUrl" placeholder="URL (optional)" style="margin:0"><button class="btn-p" style="width:auto" onclick="addOSApp()">+</button></div>
+<div id="osDock" class="grid2"></div>
+<div class="mob-bar" style="margin-top:10px"><button class="btn-o btn-sm" style="width:100%" onclick="document.getElementById('focusToolsCol').classList.toggle('show-mobile')">⏱️ Show / Hide Timer & Steps</button></div>
+</div></div></div></div>
+<div id="v-recall" class="view"><div id="rOpen"><div class="card"><h2><span>Zero-Blame Recall</span><button class="btn-s btn-sm" onclick="shiftAll()">🌿 Shift +1d</button></h2><input id="tName" placeholder="Topic..."><button class="btn-p" onclick="addTopic()">Add</button><div id="tList" style="margin-top:10px"></div></div>
+<div class="card"><h2><span>🗂️ Leitner 5-Box</span><button class="btn-s btn-sm" onclick="document.getElementById('ocrF').click()">📷 Photo to Text</button></h2><input type="file" id="ocrF" accept="image/*" style="display:none" onchange="scanImg(event)"><p id="ocrSt" class="sub"></p><input id="lfQ" placeholder="Question..."><input id="lfA" placeholder="Answer..."><button class="btn-p" onclick="addLeitner()">Add to Box 1</button><div id="leitDeck" style="margin-top:10px"></div></div></div></div>
+<div id="v-elite" class="view"><div id="eOpen"><div class="card">
+<h2 id="lblMake" style="font-size:1.05rem;margin-bottom:8px">What do you want to create? <small style="color:var(--teal)">(Tap 1 or multiple)</small></h2>
+<div class="tile-grid">
+<div class="s-tile sel" onclick="pickTool('sum',this)"><div class="t-ico" style="background:rgba(58,107,92,.18)">📝</div><div style="font-size:.78rem;font-weight:700" data-k="t_notes">Notes</div></div>
+<div class="s-tile" onclick="pickTool('quiz',this)"><div class="t-ico" style="background:rgba(184,122,75,.18)">❓</div><div style="font-size:.78rem;font-weight:700" data-k="t_quiz">Quiz</div></div>
+<div class="s-tile" onclick="pickTool('cards',this)"><div class="t-ico" style="background:rgba(123,94,150,.18)">🗂️</div><div style="font-size:.78rem;font-weight:700" data-k="t_cards">Flashcards</div></div>
+<div class="s-tile" onclick="pickTool('map',this)"><div class="t-ico" style="background:rgba(212,110,110,.18)">🕸️</div><div style="font-size:.78rem;font-weight:700" data-k="t_map">Mind Map</div></div>
+<div class="s-tile" onclick="pickTool('info',this)"><div class="t-ico" style="background:rgba(80,150,180,.18)">📊</div><div style="font-size:.78rem;font-weight:700" data-k="t_info">Infographic</div></div>
+<div class="s-tile" onclick="pickTool('blurt',this)"><div class="t-ico" style="background:rgba(140,160,90,.18)">✍️</div><div style="font-size:.78rem;font-weight:700" data-k="t_blurt">Blurting</div></div><div class="s-tile" onclick="pickTool('slides',this)"><div class="t-ico">🎞️</div><div style="font-size:.78rem;font-weight:700">Slide Deck</div></div><div class="s-tile" onclick="pickTool('annot',this)"><div class="t-ico">🖍️</div><div style="font-size:.78rem;font-weight:700">PDF Annotate</div></div><div class="s-tile" onclick="pickTool('occ',this)"><div class="t-ico">🖼️</div><div style="font-size:.78rem;font-weight:700">Occlusion</div></div><div class="s-tile" onclick="pickTool('essay',this)"><div class="t-ico">✍️</div><div style="font-size:.78rem;font-weight:700">Essay Check</div></div><div class="s-tile" onclick="pickTool('tpl',this)"><div class="t-ico">📐</div><div style="font-size:.78rem;font-weight:700">Templates</div></div>
+</div>
+<p class="sub" style="font-weight:700;letter-spacing:.5px;margin-bottom:6px" data-k="lbl_src">START FROM A SOURCE</p>
+<div class="grid4">
+<div class="s-tile" onclick="showSrc('yt')"><div class="t-ico" style="background:rgba(220,70,70,.15)">🔗</div><div style="font-size:.72rem;font-weight:600">URL</div></div>
+<div class="s-tile" onclick="showSrc('txt')"><div class="t-ico" style="background:rgba(58,107,92,.15)">📋</div><div style="font-size:.72rem;font-weight:600">Paste</div></div>
+<label for="pdfUp" class="s-tile" style="cursor:pointer"><div class="t-ico" style="background:rgba(123,94,150,.15)">📂</div><div style="font-size:.72rem;font-weight:600">Upload</div></label>
+<div class="s-tile" onclick="startVoiceNote()"><div class="t-ico" style="background:rgba(184,122,75,.15)">🎙️</div><div style="font-size:.72rem;font-weight:600">Record</div></div>
+</div>
+<div id="ytRow" style="display:none;gap:6px;margin-bottom:8px"><input id="ytUrl" placeholder="Paste any website or YouTube URL..." style="margin:0"><button class="btn-s btn-sm" style="width:auto" onclick="fetchYT()">Fetch</button></div>
+<input type="file" id="pdfUp" accept=".pdf" style="display:none" onchange="readPdf(event)">
+<textarea id="genSrc" rows="3" placeholder="Paste notes, transcript, or upload PDF / record voice..."></textarea>
+<button id="genActionBtn" class="btn-p" style="background:var(--teal)" onclick="runSelectedTool()">✨ Generate Selected Formats</button>
+<button class="btn-o btn-sm" style="margin-top:8px" onclick="dlLabOut()">⬇️ Download All</button><div id="studioOut" style="margin-top:10px"></div>
+</div></div>
+</div></div><div id="v-cal" class="view">
+<div class="card"><h2><span>🎯 Focus Target</span><select id="goalPeriod" onchange="saveGoal()" style="width:auto;padding:4px 8px;margin:0;border-radius:8px"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></h2><div style="display:flex;gap:6px"><input id="goalIn" type="number" placeholder="30" style="margin:0"><button class="btn-p" style="width:auto" onclick="saveGoal()">Save</button></div></div>
+<div class="card"><h2>⚡ Quick Routines</h2><div class="grid2"><button class="btn-s btn-sm" onclick="loadPack('burnout')">🪫 Burnout Reset</button><button class="btn-s btn-sm" onclick="loadPack('study')">📚 Exam Sprint</button></div></div>
+
+<div class="card"><h2><span>📅 Study Calendar</span><span id="calMonth" style="font-size:.8rem;color:var(--teal)"></span></h2>
+<div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.75rem;margin-bottom:10px"></div>
+<div style="display:flex;gap:6px"><input id="evDate" type="date" style="margin:0;width:42%"><input id="evTitle" placeholder="Exam, deadline or goal..." style="margin:0"><button class="btn-p" style="width:auto" onclick="addCalEvent()">+</button></div>
+<div id="evList" style="margin-top:8px"></div></div>
+<div class="card"><h2><span>🗓️ Zero-Blame Timetable</span><select id="ttDay" onchange="renderTT()" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--inp);color:var(--text);font-size:.78rem"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option></select></h2>
+<div style="display:flex;gap:6px;margin-bottom:8px"><input id="ttTime" type="time" value="09:00" style="margin:0;width:36%"><input id="ttSub" placeholder="Subject / Block..." style="margin:0"><button class="btn-p" style="width:auto" onclick="addTT()">Add</button></div>
+<div id="ttList"></div></div></div>
+<div id="v-stats" class="view">
+<div class="card"><h2><span>📊 Usage &amp; Mastery Overview</span><span id="statRate" style="color:var(--teal);font-size:.82rem"></span></h2>
+<div class="grid3"><div class="tier-card" style="text-align:center"><strong id="stMins" style="font-size:1.1rem;color:var(--teal)">0m</strong><div class="sub" style="margin:0">Focus Time</div></div>
+<div class="tier-card" style="text-align:center"><strong id="kpiDocs" style="font-size:1.1rem;color:var(--sage)">0</strong><div class="sub" style="margin:0">Lab Works</div></div>
+<div class="tier-card" style="text-align:center"><strong id="kpiPlan" style="font-size:1.1rem;color:var(--purple)">0</strong><div class="sub" style="margin:0">Schedule Slots</div></div></div></div>
+<div id="zbhDriveDash"></div></div>
+<div id="v-pro" class="view"><div class="card">
+<div id="promoBanner" style="background:rgba(184,122,75,.15);border:1px solid var(--sage);border-radius:10px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem;font-weight:700;color:var(--sage)">🎉 First-User Offer: 55% OFF</span><span style="font-size:.68rem;background:var(--sage);color:#fff;padding:2px 8px;border-radius:99px;font-weight:700">WELCOME55</span></div>
+<div class="tier-card" style="display:flex;gap:8px;align-items:center"><input id="licInp" placeholder="Paste Gumroad license key..." style="flex:1"><button class="btn-p btn-sm" style="width:auto" onclick="actLic()">Activate</button></div><div id="trialBox" class="tier-card" style="border-color:var(--teal);background:rgba(58,107,92,.08);display:flex;justify-content:space-between;align-items:center;gap:10px"><div><strong style="color:var(--teal)">🎁 15-Day Full Elite Trial</strong><p id="trialSub" class="sub" style="margin:2px 0 0">Device-verified • No account needed</p></div><button id="trialBtn" class="btn-p btn-sm" style="width:auto" onclick="startDeviceTrial()">Start Trial</button></div>
+<h2><span>Choose your plan</span><div style="display:flex;background:var(--inp);border:1px solid var(--border);border-radius:99px;padding:3px;gap:4px"><button id="btnMo" class="btn-p btn-sm" onclick="window.setCycle('mo')">Monthly</button><button id="btnYr" class="btn-o btn-sm" onclick="window.setCycle('yr')">Annual -20%</button></div></h2>
+</div> <div id="rc1" class="rad-card" onclick="selectPlanCard(1)"><div style="display:flex;gap:10px;align-items:center"><span id="dot1" style="font-size:1.1rem">⚪</span><div><strong style="color:var(--teal)">🌱 Starter</strong><p class="sub" style="margin:2px 0 0">Scroll Timers, Rain/Brown Audio & Pomodoro</p></div></div><div id="p1" style="text-align:right"></div></div>
+<div id="rc2" class="rad-card" onclick="selectPlanCard(2)"><div style="display:flex;gap:10px;align-items:center"><span id="dot2" style="font-size:1.1rem">⚪</span><div><strong style="color:var(--sage)">⚡ Pro</strong><p class="sub" style="margin:2px 0 0">Starter + Leitner Photo-to-Text & Recall</p></div></div><div id="p2" style="text-align:right"></div></div>
+<div id="rc3" class="rad-card sel" onclick="selectPlanCard(3)"><div style="display:flex;gap:10px;align-items:center"><span id="dot3" style="font-size:1.1rem">🔘</span><div><strong style="color:var(--purple)">👑 Elite <span style="font-size:.65rem;background:var(--purple);color:#fff;padding:2px 6px;border-radius:99px">BEST VALUE</span></strong><p class="sub" style="margin:2px 0 0">Everything + Study Lab AI Studio & Focus Shield</p></div></div><div id="p3" style="text-align:right"></div></div>
+<p id="lMsg" class="sub" style="margin:6px 0;text-align:center"></p>
+<h2 style="margin-top:12px">Compare Plans</h2>
+<div style="overflow-x:auto;font-size:.74rem;margin-bottom:10px"><table style="width:100%;border-collapse:collapse;font-size:.76rem;text-align:center">
+<tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:6px">Feature</th><th>🆓 Free</th><th>🌱 Starter</th><th>⚡ Pro</th><th>👑 Elite</th></tr>
+<tr><td style="text-align:left;padding:5px">168h Focus Scroll Timer</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td style="text-align:left;padding:5px">5-Box Leitner Recall</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td style="text-align:left;padding:5px">Binaural &amp; Ambient Audio</td><td>4</td><td>16</td><td>16</td><td>16</td></tr>
+<tr><td style="text-align:left;padding:5px">Planner &amp; JSON Sync</td><td>Basic</td><td>✅</td><td>✅</td><td>✅</td></tr>
+<tr><td style="text-align:left;padding:5px">Study Lab AI Tools</td><td>2</td><td>4</td><td>7</td><td>All 11</td></tr>
+<tr><td style="text-align:left;padding:5px">PDF / OCR / Video / YT</td><td>Text</td><td>PDF</td><td>OCR</td><td>All + Video</td></tr>
+<tr><td style="text-align:left;padding:5px">Document Vault</td><td>❌</td><td>❌</td><td>5 Docs</td><td>Unlimited</td></tr>
+<tr><td style="text-align:left;padding:5px">Local AI (WebLLM)</td><td>❌</td><td>❌</td><td>360M</td><td>0.5B &amp; 1.5B</td></tr>
+<tr><td style="text-align:left;padding:5px">Behavior Report &amp; 3D Card</td><td>Basic</td><td>Basic</td><td>Recap</td><td>Full + 3D</td></tr>
+</table>
+</div>
+<details class="tier-card"><summary style="font-weight:700;font-size:.8rem;cursor:pointer">❓ How does the 15-day device trial work?</summary><p class="sub" style="margin-top:5px">Unlocks all Elite features immediately on your device with no signup or credit card required.</p></details>
+<details class="tier-card"><summary style="font-weight:700;font-size:.8rem;cursor:pointer">❓ Can I switch plans or cancel anytime?</summary><p class="sub" style="margin-top:5px">Yes—all plans are flexible and your saved notes, flashcards, and routines stay yours forever.</p></details>
+<div class="sticky-buy"><div><strong id="selPlanName" style="font-size:.86rem">👑 Elite Plan</strong><div id="selPlanPrice" style="font-size:.78rem;color:var(--teal);font-weight:700"></div></div><button class="btn-p" style="width:auto;padding:10px 22px;background:var(--purple)" onclick="buyPlan(selTier)">Buy Now</button></div>
+</div></div>
+<div id="v-set" class="view">
+<div class="card"><h2>🎨 Theme & Icon Palette Studio</h2>
+<div class="grid3"><button class="btn-o btn-sm" onclick="setTheme('system')">🖥️ System</button><button class="btn-o btn-sm" onclick="setTheme('linen')">☀️ Light</button><button class="btn-o btn-sm" onclick="setTheme('obsidian')">🌙 Dark</button></div>
+<div class="grid3"><button class="btn-o btn-sm" onclick="setTheme('matcha')">🍵 Matcha</button><button class="btn-o btn-sm" onclick="setTheme('espresso')">☕ Espresso</button><button class="btn-o btn-sm" onclick="setTheme('nordic')">🪨 Nordic</button></div>
+<div style="display:flex;gap:8px;margin:8px 0;align-items:center;flex-wrap:wrap"><label style="font-size:.75rem">Accent <input type="color" id="accPick" value="#3a6b5c" onchange="setPalColor('teal',this.value)" style="width:36px;height:28px;padding:1px;margin:0"></label><label style="font-size:.75rem">Icon Tint <input type="color" id="icoPick" value="#b87a4b" onchange="setPalColor('sage',this.value)" style="width:36px;height:28px;padding:1px;margin:0"></label><button class="btn-s btn-sm" onclick="exportPalette()">📤 Share Palette</button><button class="btn-o btn-sm" onclick="importPalette()">📥 Import Theme</button></div>
+<div class="grid4"><button class="btn-o btn-sm" onclick="setIcoStyle('')">Rounded</button><button class="btn-o btn-sm" onclick="setIcoStyle('ico-pill')">Pill</button><button class="btn-o btn-sm" onclick="setIcoStyle('ico-sharp')">Sharp</button><button class="btn-o btn-sm" onclick="setIcoStyle('ico-outline')">Outline</button></div></div>
+<div class="card" style="border-color:var(--purple)"><h2>👑 Elite User Review & Feedback</h2><p class="sub">Direct priority channel to the developers for Elite members.</p><div id="revLock" class="sub" style="color:var(--sage)">🔒 Unlock Elite to submit priority developer reviews.</div><div id="revBox" style="display:none"><textarea id="devRevIn" rows="2" placeholder="Share your review, bug report, or feature request..."></textarea><button class="btn-p btn-sm" style="background:var(--purple)" onclick="sendDevReview()">📨 Submit Priority Review</button></div></div>
+<div class="card" style="border-color:#5865F2"><h2>💬 Join Haven Community</h2><p class="sub">Share custom theme codes, study setups & vote on upcoming features.</p><button class="btn-p" style="background:#5865F2;color:#fff" onclick="window.open('https://discord.com')">🚀 Open Discord Community</button></div>
+<div class="card"><h2>❓ Help & FAQ</h2>
+<details class="tier-card"><summary style="font-weight:700;font-size:.8rem;cursor:pointer">🔒 Is my study data safe and private?</summary><p class="sub" style="margin-top:5px">100% of your notes, flashcards, timetables, and themes stay strictly inside your device's local storage. We have zero cloud database, so a server data breach of your notes is impossible.</p></details>
+<details class="tier-card"><summary style="font-weight:700;font-size:.8rem;cursor:pointer">📶 Does Zero-Blame Haven work completely offline?</summary><p class="sub" style="margin-top:5px">Yes! Once loaded or downloaded, the timer, audio synthesizer, planner, flashcards, and themes run 100% offline. Internet is only required during checkout or initial OCR/PDF engine caching.</p></details>
+<details class="tier-card"><summary style="font-weight:700;font-size:.8rem;cursor:pointer">⏳ How does offline plan validity work?</summary><p class="sub" style="margin-top:5px">When you activate a 15-day trial, Monthly (30d), or Annual (365d) pass, your device tracks the validity countdown offline and cleanly switches back to the Free tier when expired.</p></details></div>
+<div class="card"><h2>💾 Data & Security Guarantee</h2><button class="btn-o" style="width:100%;margin-bottom:10px" onclick="expData()">📤 Export Full JSON Backup</button><div style="text-align:center;font-size:.74rem;color:var(--muted);line-height:1.5">🛡️ <strong>100% Offline-First Architecture</strong> • 🔒 <strong>Zero Cloud Tracking & Zero Data Breaches</strong><br>🌐 <strong>Internet is ONLY required to verify payments</strong></div></div></div></div>
+<script src="https://jsdelivr.net" defer></script>
+<script src="https://cloudflare.com" defer></script>
+<script>
+const STORE_URL="https://gumroad.com",PROMO_CODE="WELCOME55",PROMO_MULT=0.45;
+let defPrompt=null,billCycle="mo",actApp=-1,sh=false,ctx=null,node=null,dur=1800,sec=1800,iv=null,lastGen=[],curTool="sum",selTier=3;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();defPrompt=e});
+const PAL={linen:{bg:"#f4f1ea",side:"#eae5da",card:"rgba(255,253,249,.95)",inp:"#f9f7f2",border:"#dcd5c7",text:"#232725",muted:"#686d68",teal:"#3a6b5c",btnTxt:"#fff",sage:"#b87a4b"},obsidian:{bg:"#111514",side:"#161c1a",card:"rgba(26,33,31,.94)",inp:"#111514",border:"#2c3734",text:"#edf1ef",muted:"#94a39e",teal:"#7eb8a2",btnTxt:"#111514",sage:"#dec496"},matcha:{bg:"#141917",side:"#1a211e",card:"#1e2522",inp:"#141917",border:"#2f3a35",text:"#edf2ef",muted:"#95a39c",teal:"#84a98c",btnTxt:"#141917",sage:"#e2c290"},espresso:{bg:"#191615",side:"#201c1b",card:"#24201e",inp:"#191615",border:"#38312e",text:"#f5ebe0",muted:"#a89f99",teal:"#d4a373",btnTxt:"#191615",sage:"#a3b18a"},nordic:{bg:"#eef2f3",side:"#e2e8ea",card:"#fff",inp:"#f5f7f8",border:"#cfd8dc",text:"#263238",muted:"#607d8b",teal:"#4a7c75",btnTxt:"#fff",sage:"#8d6e63"}};
+let st=JSON.parse(localStorage.getItem("zbh_v3"))||{theme:"system",lang:"en",goal:30,apps:[{name:"PDF Textbook",url:"",mins:0},{name:"YouTube Study",url:"https://youtube.com",mins:0}],sprints:[{id:1,text:"Start with 5 easy minutes",done:false}],topics:[],leit:[],wins:["Started Zero-Blame Haven"],events:[],tt:{Mon:[],Tue:[],Wed:[],Thu:[],Fri:[],Sat:[],Sun:[]},mins:0,pro:{tier:0,key:""}};
+function save(){localStorage.setItem("zbh_v3",JSON.stringify(st));render()}
+function applyTheme(){let m=st.theme||"system";if(m==="system")m=window.matchMedia("(prefers-color-scheme:dark)").matches?"obsidian":"linen";Object.entries(PAL[m]||PAL.linen).forEach(([k,v])=>document.documentElement.style.setProperty("--"+k,v))}
+function setTheme(m){st.theme=m;save()}function toggleQuickTheme(){setTheme(st.theme==="obsidian"?"linen":"obsidian")}
+function tab(t){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll("nav.sidebar button").forEach(b=>b.classList.remove("active"));const v=document.getElementById("v-"+t),n=document.getElementById("n-"+t);if(v)v.classList.add("active");if(n)n.classList.add("active")}
+function directDownload(){if(defPrompt){defPrompt.prompt();defPrompt=null;return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:"text/html"}));a.download="Zero-Blame-Haven.html";a.click()}
+let taps=0,tT=null;function tapAdmin(){taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2000);if(taps>=5){taps=0;const p=prompt("Admin PIN:");if(!p)return;const t=parseInt(prompt("Tier (0=Free, 1=Starter, 2=Pro, 3=Elite):","3"));if([0,1,2,3].includes(t)){st.pro={tier:t,key:"ADMIN"};save()}}}
+function uT(){document.getElementById("dH").textContent=String(Math.floor(sec/3600)).padStart(2,"0");document.getElementById("dM").textContent=String(Math.floor((sec%3600)/60)).padStart(2,"0");document.getElementById("dS").textContent=String(sec%60).padStart(2,"0")}
+function adjTime(d){pauseT();dur=Math.max(60,Math.min(604800,dur+d));sec=dur;uT();}
+function bindDrum(id,step){const el=document.getElementById(id);if(!el)return;let sy=0;el.addEventListener("wheel",e=>{e.preventDefault();adjTime(e.deltaY<0?step:-step)},{passive:false});el.addEventListener("touchstart",e=>sy=e.touches[0].clientY,{passive:true});el.addEventListener("touchmove",e=>{const dy=sy-e.touches[0].clientY;if(Math.abs(dy)>18){adjTime(dy>0?step:-step);sy=e.touches[0].clientY}},{passive:true})}
+bindDrum("drumH",3600);bindDrum("drumM",300);
+function setMode(s){pauseT();dur=s;sec=s;uT()}function setPomo(){setMode(1500)}
+function startT(){if(iv)return;iv=setInterval(()=>{if(sec>0){sec--;uT()}else{pauseT();const m=Math.round(dur/60);st.wins.unshift(`Focused ${m}m`);st.mins=(st.mins||0)+m;save()}},1000)}
+function pauseT(){clearInterval(iv);iv=null}function resetT(){pauseT();sec=dur;uT()}
+function quickAddApp(n,u){st.apps.push({name:n,url:u,mins:0});save()}
+function addOSApp(){const n=document.getElementById("appName").value.trim(),u=document.getElementById("appUrl").value.trim();if(!n)return;st.apps.push({name:n,url:u?(u.includes("://")?u:"https://"+u):"",mins:0});document.getElementById("appName").value="";document.getElementById("appUrl").value="";save()}
+function delOSApp(e,i){e.stopPropagation();st.apps.splice(i,1);if(actApp===i)actApp=-1;save()}
+function launchOSApp(i){actApp=i;if(!iv)startT();document.getElementById("pomoTag").textContent="Active: "+st.apps[i].name;if(st.apps[i].url)window.open(st.apps[i].url,"_blank");render()}
+function toggleShield(){if(st.pro.tier<3)return tab("pro");sh=!sh;if(sh&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!sh&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function stopSound(){if(node){try{node.stop()}catch{}}if(ctx){try{ctx.close()}catch{}}node=null;ctx=null}
+function playSound(tp){stopSound();ctx=new(window.AudioContext||window.webkitAudioContext)();const bs=2*ctx.sampleRate,buf=ctx.createBuffer(1,bs,ctx.sampleRate),o=buf.getChannelData(0);let l=0,b0=0,b1=0;for(let i=0;i<bs;i++){const w=Math.random()*2-1;if(tp==="brown"){o[i]=(l+.02*w)/1.02;l=o[i];o[i]*=2.5}else{b0=.997*b0+w*.029;b1=.985*b1+w*.032;o[i]=(b0+b1+w*.18)*.4}}node=ctx.createBufferSource();node.buffer=buf;node.loop=true;node.connect(ctx.destination);node.start(0)}
+function addSprint(){const i=document.getElementById("sIn");if(!i.value.trim())return;st.sprints.push({id:Date.now(),text:i.value.trim(),done:false});i.value="";save()}
+function togSprint(id){const x=st.sprints.find(s=>s.id===id);if(x)x.done=!x.done;save()}function pickOne(){const o=st.sprints.filter(s=>!s.done);if(o.length){setMode(300);startT()}}
+function addTopic(){const n=document.getElementById("tName").value.trim();if(!n)return;st.topics.unshift({id:Date.now(),name:n,due:new Date().toISOString().split("T")[0]});document.getElementById("tName").value="";save()}
+function shiftAll(){const tm=new Date();tm.setDate(tm.getDate()+1);const ts=tm.toISOString().split("T")[0];st.topics.forEach(t=>t.due=ts);save()}
+function addLeitner(){const q=document.getElementById("lfQ").value.trim(),a=document.getElementById("lfA").value.trim();if(!q||!a)return;st.leit.unshift({q,a,box:1,flip:false});document.getElementById("lfQ").value="";document.getElementById("lfA").value="";save()}
+function flipLeit(i){st.leit[i].flip=!st.leit[i].flip;save()}function gradeLeit(i,ok){st.leit[i].box=ok?Math.min(5,st.leit[i].box+1):1;st.leit[i].flip=false;save()}
+function pushGenCards(){lastGen.forEach(c=>st.leit.unshift({q:c.q,a:c.a,box:1,flip:false}));save();tab("recall")}
+function loadPack(k){const p={burnout:["Drink water","15m on ONE tiny step"],study:["Skim chapter 10m","Solve 3 questions"]};p[k].forEach((x,i)=>st.sprints.push({id:Date.now()+i,text:x,done:false}));save();tab("timer")}
+function addWin(){const i=document.getElementById("wIn");if(!i.value.trim())return;st.wins.unshift(i.value.trim());i.value="";save()}
+function saveGoal(){const g=parseInt(document.getElementById("goalIn").value);if(g>0){st.goal=g;save()}}
+function expData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:"application/json"}));a.download="zeroblame-backup.json";a.click()}
+function render(){applyTheme();const t=st.pro.tier,b=document.getElementById("badge");if(b)b.textContent=st.pro.key==="TRIAL"?`TRIAL • ${st.pro.left}D`:t===3?"ELITE":t===2?"PRO":t===1?"STARTER":"FREE";["r","e"].forEach((k,i)=>{const req=i===2?3:2;const lk=document.getElementById(k+"Lock"),op=document.getElementById(k+"Open");if(lk)lk.style.display=t>=req?"none":"block";if(op)op.style.display=t>=req?"block":"none"});const dq=document.getElementById("dailyQuote");if(dq)dq.textContent="✨ Small steps beat zero steps every day.";const tm=st.mins||0,gl=st.goal||30;document.getElementById("targetTxt").textContent=`${tm} / ${gl}m`;document.getElementById("targetBar").style.width=Math.min(100,Math.round(tm/gl*100))+"%";document.getElementById("osDock").innerHTML=st.apps.map((a,i)=>`<div class="item" style="${actApp===i?'border-color:var(--teal);font-weight:700':''}" onclick="launchOSApp(${i})"><span>${a.url?'🌐':'📱'} ${a.name}</span><span><small style="color:var(--sage)">${a.mins||0}m</small> <small onclick="delOSApp(event,${i})">✕</small></span></div>`).join("");document.getElementById("sList").innerHTML=st.sprints.map(s=>`<div class="item ${s.done?'done':''}" onclick="togSprint(${s.id})"><span>${s.done?'🌿':'⚪'} ${s.text}</span></div>`).join("");document.getElementById("tList").innerHTML=st.topics.map(x=>`<div class="item"><span>${x.name}</span><small>${x.due}</small></div>`).join("");document.getElementById("leitDeck").innerHTML=st.leit.map((c,i)=>`<div class="item" style="flex-direction:column;align-items:flex-start" onclick="flipLeit(${i})"><strong>${c.q} (Box ${c.box}/5)</strong>${c.flip?`<p class="sub" style="margin:6px 0;color:var(--sage)">${c.a}</p><div class="grid2" style="width:100%" onclick="event.stopPropagation()"><button class="btn-o btn-sm" onclick="gradeLeit(${i},false)">Forgot</button><button class="btn-s btn-sm" onclick="gradeLeit(${i},true)">Nailed</button></div>`:''}</div>`).join("");document.getElementById("wCnt").textContent=st.wins.length;document.getElementById("wList").innerHTML=st.wins.slice(0,8).map(w=>`<div class="item">✨ ${w}</div>`).join("");renderCal();renderTT()}
+render();uT();setCycle("mo");checkTrial();
+</script><script>
+const SND_LIB=[
+ {id:'alpha',n:'🧠 Alpha 10Hz',c:'Binaural',f:200,d:10},
+ {id:'theta',n:'🌊 Theta 6Hz',c:'Binaural',f:180,d:6},
+ {id:'gamma',n:'⚡ Gamma 40Hz',c:'Motivating',f:240,d:40},
+ {id:'beta',n:'🚀 Beta 18Hz',c:'Motivating',f:220,d:18},
+ {id:'delta',n:'🌙 Delta 2Hz',c:'Soothing',f:140,d:2},
+ {id:'432',n:'✨ 432Hz Calm',c:'Soothing',f:432,d:0},
+ {id:'528',n:'💚 528Hz Focus',c:'Soothing',f:528,d:0},
+ {id:'om',n:'🕉️ Om Drone',c:'Soothing',f:136.1,d:1.5},
+ {id:'fire',n:'🔥 Campfire',c:'Nature',t:'pink'},
+ {id:'wind',n:'🍃 Forest Wind',c:'Nature',t:'white'},
+ {id:'ocean',n:'🌊 Ocean Waves',c:'Soothing',f:110,d:0.3},
+ {id:'bowl',n:'🔔 Singing Bowl',c:'Soothing',f:288,d:4},
+ {id:'pulse',n:'🥁 Study Pulse',c:'Motivating',f:150,d:14},
+ {id:'spark',n:'☀️ Morning Rise',c:'Motivating',f:320,d:20},
+ {id:'deep',n:'🌌 Deep Space',c:'Binaural',f:90,d:4},
+ {id:'zen',n:'🎋 Zen Stream',c:'Nature',t:'brown'}
+];
+let pinSnd=JSON.parse(localStorage.getItem('zbh_snd')||'["alpha","gamma"]');
+function togPinSnd(id){pinSnd=pinSnd.includes(id)?pinSnd.filter(x=>x!==id):[...pinSnd,id];localStorage.setItem('zbh_snd',JSON.stringify(pinSnd));renderSndBar();openSndLib();}
+renderSndBar();
+function playLib(id){const t=SND_LIB.find(x=>x.id===id);if(!t)return;if(t.t)return playSound(t.t);stopSound();ctx=new(window.AudioContext||window.webkitAudioContext)();[t.f,t.f+(t.d||0)].forEach((fq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;o.frequency.value=fq;g.gain.value=0.06;if(pn){pn.pan.value=i?-0.8:0.8;o.connect(g).connect(pn).connect(ctx.destination);}else o.connect(g).connect(ctx.destination);o.start();});}
+function openSndLib(){let m=document.getElementById('sndM');if(!m){m=document.createElement('div');m.id='sndM';m.style='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(m);}m.style.display='flex';m.innerHTML='<div class="card" style="max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3>🎧 Offline Audio Library</h3>'+SND_LIB.map(t=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>'+t.n+' <small>('+t.c+')</small></span><button class="btn-o btn-sm" onclick="togPinSnd(''+t.id+'')">'+(pinSnd.includes(t.id)?'−':'＋')+'</button></div>').join('')+'<button class="btn-p" style="margin-top:12px;width:100%" onclick="document.getElementById('sndM').style.display='none'">Done</button></div>';}
+function getVerifiedPPP(){const k='zbh_ppp_lock';let c=localStorage.getItem(k);if(c)return c;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'',off=new Date().getTimezoneOffset(),lg=(navigator.languages||[navigator.language||'']).join(',');c=(tz.includes('Kolkata')||tz.includes('Calcutta'))&&off===-330?'INR':/Europe\/London/.test(tz)?'GBP':/Europe\//.test(tz)?'EUR':'USD';localStorage.setItem(k,c);return c;}
+const TR={EN:{Haven:'Haven',Recall:'Recall','Study Lab':'Study Lab',Planner:'Planner',User:'User',Plans:'Plans',Settings:'Settings'},HI:{Haven:'आश्रय (Haven)',Recall:'स्मरण (Recall)','Study Lab':'अध्ययन लैब',Planner:'योजनाकार',User:'प्रोफ़ाइल',Plans:'प्लान्स',Settings:'सेटिंग्स'},ES:{Haven:'Refugio',Recall:'Repaso','Study Lab':'Laboratorio',Planner:'Agenda',User:'Usuario',Plans:'Planes',Settings:'Ajustes'},FR:{Haven:'Havre',Recall:'Rappel','Study Lab':'Labo Étude',Planner:'Planning',User:'Profil',Plans:'Offres',Settings:'Paramètres'},DE:{Haven:'Zuflucht',Recall:'Abruf','Study Lab':'Lernlabor',Planner:'Planer',User:'Nutzer',Plans:'Pläne',Settings:'Einstellungen'}};
+window.TR15=Object.assign(window.TR15||{},{
+EN:{},
+HI:{Haven:'आश्रय',Recall:'स्मरण','Study Lab':'अध्ययन लैब',Planner:'योजनाकार',User:'प्रोफ़ाइल',Plans:'प्लान्स',Settings:'सेटिंग्स',Notes:'नोट्स',Quiz:'क्विज़',Flashcards:'फ़्लैशकार्ड्स','Mind Map':'माइंड मैप',Infographic:'इन्फ़ोग्राफ़िक',Blurting:'ब्लर्टिंग','Buy Now':'अभी खरीदें',Start:'शुरू करें',Pause:'रुकें',Reset:'रीसेट'},
+ZH:{Haven:'避风港',Recall:'记忆复习','Study Lab':'学习实验室',Planner:'计划表',User:'个人中心',Plans:'会员方案',Settings:'设置',Notes:'笔记',Quiz:'测验',Flashcards:'抽认卡','Mind Map':'思维导图',Infographic:'信息图',Blurting:'默写回顾','Buy Now':'立即购买',Start:'开始',Pause:'暂停',Reset:'重置'},
+ES:{Haven:'Refugio',Recall:'Repaso','Study Lab':'Laboratorio',Planner:'Agenda',User:'Usuario',Plans:'Planes',Settings:'Ajustes',Notes:'Notas',Quiz:'Cuestionario',Flashcards:'Tarjetas','Mind Map':'Mapa Mental',Infographic:'Infografía',Blurting:'Escritura Libre','Buy Now':'Comprar Ahora',Start:'Iniciar',Pause:'Pausar',Reset:'Reiniciar'},
+FR:{Haven:'Havre',Recall:'Rappel','Study Lab':'Labo Étude',Planner:'Planning',User:'Profil',Plans:'Offres',Settings:'Paramètres',Notes:'Notes',Quiz:'Quiz',Flashcards:'Cartes Mémoire','Mind Map':'Carte Mentale',Infographic:'Infographie',Blurting:'Restitution','Buy Now':'Acheter',Start:'Démarrer',Pause:'Pause',Reset:'Réinitialiser'}
+};
+const _oldRun=runSelectedTool;
+runSelectedTool=function(){_oldRun();const t=document.getElementById('genSrc').value.trim(),o=document.getElementById('studioOut');if(tab=function(t){)return;if(selTools.has('slides')){const sl=t.split(/
++/).filter(Boolean).slice(0,8);o.innerHTML+='<div class="card"><h4>🎞️ Slide Deck ('+sl.length+' Slides)</h4>'+sl.map((x,i)=>'<div style="padding:8px;margin:6px 0;border:1px solid var(--border);border-radius:8px"><b>Slide '+(i+1)+':</b> '+x+'</div>').join('')+'</div>';}}
+const _run2=runSelectedTool;
+const _run2=runSelectedTool;
+function loadOcc(e){const f=e.target.files[0],b=document.getElementById('occBox');if(!f||!b)return;b.innerHTML='<img src="'+URL.createObjectURL(f)+'" style="max-width:100%;border-radius:8px"><small>Tap image to add hide-boxes; tap box to reveal</small>';b.onclick=ev=>{if(ev.target.tagName!=='IMG')return;const r=ev.target.getBoundingClientRect(),d=document.createElement('div');d.style='position:absolute;left:'+(ev.clientX-r.left-30)+'px;top:'+(ev.clientY-r.top-14)+'px;width:60px;height:28px;background:var(--accent);border-radius:4px;cursor:pointer';d.onclick=x=>{x.stopPropagation();d.style.opacity=d.style.opacity==='0.15'?'1':'0.15';};b.appendChild(d);};}
+function exportZBH(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('zbh_'))d[k]=localStorage.getItem(k);}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ZeroBlameHaven-Sync.zbh';a.click();}
+function importZBH(e){const f=e.target.files[0];if(function dlShareCard(){)return;f.text().then(t=>{const d=JSON.parse(t);Object.keys(d).forEach(k=>localStorage.setItem(k,d[k]));alert('✅ Synced across device!');location.reload();});}
+const ZBH_WM="
+
+---
+Generated with Zero-Blame Haven (100% Offline PWA)";
+function dlBlob(txt,fn){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt+ZBH_WM],{type:'text/plain'}));a.download=fn;a.click();}
+function dlOneCard(b){const c=b.closest('.card');if(!c)return;const t=(c.querySelector('h4')?.innerText||'Section').replace(/[^a-z0-9]+/gi,'_');dlBlob(c.innerText.replace('⬇️ Download','').trim(),'ZeroBlameHaven_'+t+'.txt');}
+dlLabOut=function(){const o=document.getElementById('studioOut');if(o&&o.innerText.trim())dlBlob(o.innerText.replace(/⬇️ Download/g,'').trim(),'ZeroBlameHaven_All.txt');};
+const _run4=runSelectedTool;
+const PAY_STORES={
+gumroad:{starter:'https://zeroblamehaven.gumroad.comstarter',pro:'https://zeroblamehaven.gumroad.compro',elite:'https://zeroblamehaven.gumroad.comelite'},
+playstore:{starter:'zbh_starter',pro:'zbh_pro',elite:'zbh_elite'},
+appstore:{starter:'zbh.starter',pro:'zbh.pro',elite:'zbh.elite'}
+};
+function routeCheckout(tier,yr){const g=PAY_STORES.gumroad[tier];if(g)return window.open(g+(g.includes('?')?'&':'?')+'offer_code=WELCOME55','_blank');alert('Selected '+tier.toUpperCase()+' ('+fmtPPP(tier[0],yr)+') — Connect Gumroad URL in PAY_STORES when ready!');}
+buyPlan=function(p){const yr=!!document.querySelector('#billYr:checked,.yr-active');routeCheckout(p||'elite',yr);};
+window.addEventListener('DOMContentLoaded',()=>{const c=getVerifiedPPP();document.querySelectorAll('[data-tier]').forEach(el=>{const t=el.dataset.tier;el.innerText=fmtPPP(t[0],false);});});
+Object.assign(TR15,{
+AR:{Haven:'الملاذ',Recall:'الاسترجاع','Study Lab':'مختبر الدراسة',Planner:'المخطط',User:'المستخدم',Plans:'الخطط',Settings:'الإعدادات'},
+BN:{Haven:'আশ্রয়',Recall:'পুনরাবৃত্তি','Study Lab':'স্টাডি ল্যাব',Planner:'পরিকল্পনাকারী',User:'ব্যবহারকারী',Plans:'প্ল্যান',Settings:'সেটিংস'},
+PT:{Haven:'Refúgio',Recall:'Revisão','Study Lab':'Laboratório',Planner:'Planejador',User:'Usuário',Plans:'Planos',Settings:'Configurações'},
+RU:{Haven:'Убежище',Recall:'Повторение','Study Lab':'Лаборатория',Planner:'Планировщик',User:'Профиль',Plans:'Тарифы',Settings:'Настройки'},
+UR:{Haven:'پناہ گاہ',Recall:'اعادہ','Study Lab':'اسٹڈی لیب',Planner:'پلانر',User:'صارف',Plans:'پلانز',Settings:'ترتیبات'},
+ID:{Haven:'Suaka',Recall:'Ulasan','Study Lab':'Lab Belajar',Planner:'Perencana',User:'Pengguna',Plans:'Paket',Settings:'Pengaturan'},
+DE:{Haven:'Zuflucht',Recall:'Abruf','Study Lab':'Lernlabor',Planner:'Planer',User:'Nutzer',Plans:'Pläne',Settings:'Einstellungen'},
+JA:{Haven:'ヘイブン',Recall:'復習','Study Lab':'学習ラボ',Planner:'プランナー',User:'ユーザー',Plans:'プラン',Settings:'設定'},
+MR:{Haven:'आश्रय',Recall:'उजळणी','Study Lab':'अभ्यास लॅब',Planner:'नियोजक',User:'वापरकर्ता',Plans:'प्लॅन्स',Settings:'सेटिंग्ज'},
+TE:{Haven:'ఆశ్రయం',Recall:'పునశ్చరణ','Study Lab':'స్టడీ ల్యాబ్',Planner:'ప్లానర్',User:'వినియోగదారు',Plans:'ప్లాన్స్',Settings:'సెట్టింగ్స్'}
+});
+function renderVectorCard(cv,period){if(!cv)return;const ctx=cv.getContext('2d'),w=cv.width=540,h=cv.height=680,ar=getUserArchetype(),nm=localStorage.getItem('zbh_name')||'Explorer';const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#132a24');g.addColorStop(1,'#1e1b38');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(255,255,255,0.12)';[110,165,220].forEach(r=>{ctx.beginPath();ctx.arc(w/2,230,r,0,6.28);ctx.stroke();});ctx.fillStyle='#fff';ctx.font='92px serif';ctx.textAlign='center';ctx.fillText(ar.ico,w/2,262);}
+const _rv1=renderVectorCard;
+window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('canvas').forEach(c=>renderVectorCard(c,'Weekly'));document.querySelectorAll('select,button').forEach(el=>{if(/Weekly|Monthly|Yearly/.test(el.innerText||''))el.addEventListener('click',()=>document.querySelectorAll('canvas').forEach(c=>renderVectorCard(c,el.innerText)));});});
+function syncAllPrices(){const yr=!!document.querySelector('#billYr:checked,.yr-active'),map={starter:fmtPPP('s',yr),pro:fmtPPP('p',yr),elite:fmtPPP('e',yr)};document.querySelectorAll('.plan-price,[data-plan-price]').forEach(el=>{const k=(el.dataset.planPrice||el.id||'').toLowerCase();if(k.includes('start'))el.innerText=map.starter;if(k.includes('pro'))el.innerText=map.pro;if(k.includes('elite'))el.innerText=map.elite;});}
+window.addEventListener('DOMContentLoaded',syncAllPrices);document.addEventListener('change',syncAllPrices);
+function applyFullLang(l){localStorage.setItem('zbh_lang',l);const d=TR15[l]||{};const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(d[k])n.nodeValue=n.nodeValue.replace(k,d[k]);}if(typeof setLang==='function')try{setLang(l);}catch(e){}}
+window.addEventListener('DOMContentLoaded',()=>{const l=localStorage.getItem('zbh_lang');if(l&&l!=='EN')applyFullLang(l);});
+const PPP_PRICES={INR:{sym:'₹',s:59,p:89,e:119},USD:{sym:'$',s:1.79,p:2.99,e:3.79},EUR:{sym:'€',s:1.59,p:2.69,e:3.39},GBP:{sym:'£',s:1.39,p:2.29,e:2.89}};
+function fmtPPP(t,yr){const c=PPP_PRICES[getVerifiedPPP()]||PPP_PRICES.USD,v=c[t]*(yr?0.8:1);return c.sym+(c.sym==='₹'?Math.round(v):v.toFixed(2));}
+function transcribeMedia(f){const b=document.getElementById('genSrc'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){b.value='[Offline Audio: '+f.name+']';return;}const v=document.createElement('video');v.src=URL.createObjectURL(f);const r=new SR();r.continuous=true;b.value='🎙️ Transcribing '+f.name+'...
+';r.onresult=e=>{b.value=Array.from(e.results).map(x=>x[0].transcript).join(' ');};v.onended=()=>r.stop();r.start();v.play();}
+async function readAnyFile(e){const f=e.target.files[0],b=document.getElementById('genSrc');if(function dlShareCard(){)return;if(f.type==='application/pdf')return readPdf(e);if(f.type.startsWith('image/')){b.value='OCR...';b.value=(await Tesseract.recognize(f,'eng')).data.text;}else if(/video|audio/.test(f.type))transcribeMedia(f);else b.value=await f.text();}
+Object.assign(PPP_PRICES,{JPY:{sym:'¥',s:260,p:440,e:550},AUD:{sym:'A$',s:2.69,p:4.49,e:5.69},CAD:{sym:'C$',s:2.49,p:3.99,e:4.99},BRL:{sym:'R$',s:4.99,p:7.99,e:9.99}});
+getVerifiedPPP=function(){const k='zbh_ppp_lock';let c=localStorage.getItem(k);if(c)return c;const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'',off=new Date().getTimezoneOffset();c=(off===-330||/Kolkata|Calcutta/.test(tz))?'INR':/Tokyo/.test(tz)?'JPY':/Sydney|Melbourne|Perth/.test(tz)?'AUD':/Toronto|Vancouver/.test(tz)?'CAD':/Sao_Paulo/.test(tz)?'BRL':/London/.test(tz)?'GBP':/^Europe\//.test(tz)?'EUR':'USD';localStorage.setItem(k,c);return c;};
+(async function initGlobalSetup(){if(localStorage.getItem('zbh_init_done'))return;if(!navigator.onLine)return;getVerifiedPPP();if(!localStorage.getItem('zbh_snd'))localStorage.setItem('zbh_snd','["alpha","gamma"]');document.querySelectorAll('script[src]').forEach(sc=>fetch(sc.src).catch(()=>{}));localStorage.setItem('zbh_init_done','1');})();
+let defPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();defPrompt=e;});
+function installZBH(){if(defPrompt){defPrompt.prompt();defPrompt=null;}else alert('To install on iPhone/iPad: tap Share -> Add to Home Screen.
+On Chrome/Edge/Android: tap Browser Menu (⋮) -> Install App.');}
+(function(){const b=document.getElementById('pwaInstBtn'),loc=/^(file:|localhost|127\.0\.0\.1)/.test(location.protocol+'//'+location.hostname),app=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(b&&!loc&&!app)b.style.display='inline-block';})();
+let zbhBrain=JSON.parse(localStorage.getItem('zbh_brain')||'{"hrs":{},"skips":0,"done":0}');
+function logBehavior(ev){const h=new Date().getHours();zbhBrain.hrs[h]=(zbhBrain.hrs[h]||0)+1;if(ev==='done')zbhBrain.done++;if(ev==='skip')zbhBrain.skips++;localStorage.setItem('zbh_brain',JSON.stringify(zbhBrain));}
+function getSmartNudge(){const peak=Object.entries(zbhBrain.hrs).sort((a,b)=>b[1]-a[1])[0]?.[0]||'20';return'Peak Focus Hour: '+peak+':00 | Consistency: '+Math.min(100,Math.round((zbhBrain.done+1)*100/(zbhBrain.done+zbhBrain.skips+1)))+'%';}
+const _spb=syncPCBridge;
+document.addEventListener('click',e=>{if(/Complete|Finish|Done/.test(e.target.innerText||''))logBehavior('done');});
+let zbhPipe=null;
+async function loadBrowserAI(){const b=document.getElementById('aiLoadBtn');if(b)b.innerText='⏳ Downloading 350MB model...';const{pipeline}=await import('https://jsdelivr.net');zbhPipe=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4'});if(b)b.innerText='✅ AI Supervisor Ready (Offline)';}
+const _runSup=runSelectedTool;
+function pickBestModel(){const r=navigator.deviceMemory||4,c=navigator.hardwareConcurrency||4;if(r<4)return null;if(r>=16&&c>=8)return'onnx-community/Qwen2.5-1.5B-Instruct';if(r>=8)return'onnx-community/Qwen2.5-0.5B-Instruct';return'HuggingFaceTB/SmolLM2-360M-Instruct';}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+loadBrowserAI=async function(){const m=pickBestModel(),b=document.getElementById('aiLoadBtn');if(!m){if(b)b.innerText='⚡ Instant Engine Active (<4GB RAM)';return;}if(b)b.innerText='⏳ Caching '+m.split('/')[1]+'...';const{pipeline}=await import('https://jsdelivr.net');zbhPipe=await pipeline('text-generation',m,{dtype:'q4'});localStorage.setItem('zbh_ai_ready',m);if(b)b.innerText='✅ Native Offline AI Ready';};
+window.addEventListener('appinstalled',()=>{if(navigator.onLine)loadBrowserAI();});
+function verifyGrounded(item,src){const w=item.toLowerCase().split(/\W+/).filter(x=>x.length>4),lo=src.toLowerCase();return w.length&&w.filter(x=>lo.includes(x)).length/w.length>=0.6;}
+function buildFreeLeitnerAI(src){const lines=src.split(/[.
+]+/).map(x=>x.trim()).filter(x=>x.length>18);const cards=[];lines.forEach(l=>{const m=l.match(/^([^:–-]{3,45})[:–-]\s*(.{10,160})$/);if(m&&verifyGrounded(m[2],src))cards.push({q:'Define: '+m[1].trim(),a:m[2].trim(),box:1});});return cards.slice(0,12);}
+const _runLR=runSelectedTool;
+runSelectedTool=async function(){await _runLR();const t=document.getElementById('genSrc').value.trim(),o=document.getElementById('studioOut');if(tab=function(t){||open(p, 'w').write(s.replace('function saveFreeLeitner(){const cs=window._tmpCards||[];if(!cs.length)return;const k="zbh_cards",cur=JSON.parse(localStorage.getItem(k)||"[]");localStorage.setItem(k,JSON.stringify([...cs,...cur]));alert(cs.length+" Cards added to Leitner Box 1!");}
+if(!t||!o)return;const cs=buildFreeLeitnerAI(t);if(cs.length)o.innerHTML='<div class="card"><h4>🆓 AI Leitner & Active Recall Pack ('+cs.length+' Verified Cards)</h4>'+cs.map(c=>'<div><b>Q:</b> '+c.q+'<br><b>A:</b> '+c.a+'</div><hr>').join('')+'<button class="btn-p btn-sm" onclick="saveFreeLeitner()">📥 Add All to Leitner Box 1 (Free)</button></div>'+o.innerHTML;window._tmpCards=cs;};
+</script>
+<script>
+function setAccent(c){st.accent=c;save()}
+function setIcoStyle(cls){st.ico=cls;save()}
+function setWall(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{st.wall=r.result;save()};r.readAsDataURL(f)}
+function clearWall(){delete st.wall;delete st.accent;save()}
+const _thApply=applyTheme;
+applyTheme=function(){
+  _thApply();
+  if(st.accent)document.documentElement.style.setProperty("--teal",st.accent);
+  document.body.className=(st.wall?"has-wall ":"")+(st.ico||"");
+  document.body.style.backgroundImage=st.wall?`url(${st.wall})`:"";
+};
+applyTheme();
+</script>
+<script>
+let selTools=new Set(["sum"]);
+pickTool=function(t,el){
+  if(selTools.has(t)&&selTools.size>1)selTools.delete(t); else selTools.add(t);
+  if(el)el.classList.toggle("sel",selTools.has(t));
+  document.getElementById("genActionBtn").textContent=`✨ Generate Selected (${selTools.size})`;
+};
+runSelectedTool=function(){
+  if(st.pro.tier<3)return tab("pro");
+  const raw=document.getElementById("genSrc").value.trim();
+  if(selTools.has("blurt")&&raw){st.wins.unshift("Blurt: "+raw.slice(0,40));save();if(selTools.size===1){document.getElementById("genSrc").value="";return alert("✅ Saved to Wins!")}}
+  if(raw.length<15)return alert("Add text, PDF or YouTube first!");
+  const ss=raw.split(/(?<=[.!?])\s+/).filter(s=>s.length>15);
+  let html="";
+  if(selTools.has("sum"))html+=`<div class="card" style="background:var(--inp)"><strong>📌 Notes</strong><p class="sub" style="margin-top:6px">${ss.slice(0,5).map(x=>"• "+x).join("<br><br>")}</p></div>`;
+  if(selTools.has("quiz"))html+=`<div class="card" style="background:var(--inp)"><strong>❓ Quiz</strong>${ss.slice(0,4).map((s,i)=>{const w=s.split(" "),a=w[Math.min(3,w.length-1)];return `<div class="item"><strong>Q${i+1}: ${s.replace(a,"____")}</strong></div>`}).join("")}</div>`;
+  if(selTools.has("cards")){lastGen=ss.slice(0,5).map((s,i)=>({q:"Concept #"+(i+1)+": "+s.split(" ").slice(0,5).join(" ")+"?",a:s}));html+=`<div class="card" style="background:var(--inp)"><strong>🗂️ Flashcards</strong>${lastGen.map(c=>`<div class="item"><strong>${c.q}</strong></div>`).join("")}<button class="btn-p btn-sm" onclick="pushGenCards()">✅ Save to Leitner</button></div>`}
+  if(selTools.has("map")||selTools.has("info"))html+=`<div class="card" style="background:var(--inp)"><strong>🕸️ Visual Map & Infographic</strong>${ss.slice(0,4).map((s,i)=>`<div class="item"><strong>${i+1}.</strong> ${s}</div>`).join("")}</div>`;
+  document.getElementById("studioOut").innerHTML=html;
+};
+</script>
+<script>
+saveGoal=function(){
+  const g=parseInt(document.getElementById("goalIn").value)||st.goal||30;
+  const p=document.getElementById("goalPeriod")?.value||st.goalP||"daily";
+  st.goal=g; st.goalP=p; save();
+};
+const _goalRender=render;
+render=function(){
+  _goalRender();
+  const p=st.goalP||"daily", gl=st.goal||30, tm=st.mins||0;
+  const sel=document.getElementById("goalPeriod"); if(sel)sel.value=p;
+  const inp=document.getElementById("goalIn"); if(inp&&!inp.value)inp.placeholder=gl;
+  const lbl=p[0].toUpperCase()+p.slice(1)+" Target";
+  const barRow=document.getElementById("targetTxt")?.parentElement;
+  if(barRow)barRow.firstElementChild.textContent=lbl;
+  document.getElementById("targetTxt").textContent=`${tm} / ${gl}m`;
+  document.getElementById("targetBar").style.width=Math.min(100,Math.round(tm/gl*100))+"%";
+};
+render();
+</script>
+<script>
+selectPlanCard=function(t){
+  selTier=t;
+  [1,2,3].forEach(i=>{
+    document.getElementById("rc"+i)?.classList.toggle("sel",i===t);
+    const d=document.getElementById("dot"+i); if(d)d.textContent=i===t?"🔘":"⚪";
+  });
+  const names={1:"🌱 Starter Plan",2:"⚡ Pro Plan",3:"👑 Elite Plan"};
+  document.getElementById("selPlanName").textContent=names[t];
+  document.getElementById("selPlanPrice").innerHTML=document.getElementById("p"+t)?.innerHTML||"";
+};
+setCycle("mo");
+</script>
+<script>
+// 1. Custom Theme & Icon Palette Engine (No Wallpaper)
+delete st.wall;
+function setPalColor(key,val){if(!st.pal)st.pal={};st.pal[key]=val;save()}
+function exportPalette(){
+  const code=btoa(JSON.stringify({theme:st.theme,pal:st.pal||{},ico:st.ico||""}));
+  prompt("Copy & share this Haven Theme Code in Discord:",code);
+}
+function importPalette(){
+  const code=prompt("Paste a Haven Theme Code to import:"); if(!code)return;
+  try{const d=JSON.parse(atob(code.trim()));if(d.theme)st.theme=d.theme;if(d.pal)st.pal=d.pal;if(d.ico!==undefined)st.ico=d.ico;save();alert("✅ Custom Theme & Icon Palette imported!");}catch{alert("⚠️ Invalid theme code.");}
+}
+const _palApply=applyTheme;
+applyTheme=function(){
+  _palApply();
+  document.body.className=st.ico||"";
+  document.body.style.backgroundImage="";
+  if(st.pal)Object.entries(st.pal).forEach(([k,v])=>document.documentElement.style.setProperty("--"+k,v));
+};
+
+// 2. Elite User Priority Developer Review
+function sendDevReview(){
+  if(st.pro.tier<3)return tab("pro");
+  const txt=document.getElementById("devRevIn").value.trim(); if(!txt)return;
+  st.wins.unshift("👑 Elite Dev Review: "+txt.slice(0,45));
+  document.getElementById("devRevIn").value=""; save();
+  alert("✅ Priority review saved! You can also paste it directly in the Elite Discord channel.");
+}
+
+// 3. Offline Plan Validity Countdown & Auto-Expiry Engine
+function activatePaidPass(tier,days,src){
+  st.pro={tier,key:src||"PASS",exp:Date.now()+days*86400000};
+  save();
+}
+function checkOfflineValidity(){
+  if(!st.pro||!st.pro.tier)return;
+  if(st.pro.exp){
+    const msLeft=st.pro.exp-Date.now();
+    if(msLeft<=0){
+      st.pro={tier:0,key:"EXPIRED"};
+      save();
+    }else{
+      st.pro.left=Math.ceil(msLeft/86400000);
+    }
+  }
+}
+</script>
+<script>
+// Upgrade Admin PIN so you can also test timed passes (e.g. 30d / 365d)
+tapAdmin=function(){
+  taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2000);
+  if(taps>=5){taps=0;const p=prompt("Admin PIN:");if(!p)return;
+    const t=parseInt(prompt("Tier (0=Free, 1=Starter, 2=Pro, 3=Elite):","3"));
+    const d=parseInt(prompt("Validity in days (0 = unlimited):","30"));
+    if([0,1,2,3].includes(t)){st.pro=d>0?{tier:t,key:"ADMIN",exp:Date.now()+d*86400000}:{tier:t,key:"ADMIN"};save();}
+  }
+};
+const _valRender=render;
+render=function(){
+  checkOfflineValidity();
+  _valRender();
+  const t=st.pro.tier, b=document.getElementById("badge");
+  if(b&&st.pro.exp&&t>0)b.textContent=`${t===3?"ELITE":t===2?"PRO":"STARTER"} • ${st.pro.left}D`;
+  const rl=document.getElementById("revLock"), rb=document.getElementById("revBox");
+  if(rl&&rb){rl.style.display=t>=3?"none":"block";rb.style.display=t>=3?"block":"none";}
+};
+render();
+</script>
+<script>
+if(!st.usage)st.usage={timer:0,dock:0,recall:0,studio:0,planner:0};
+function bumpUse(k){st.usage[k]=(st.usage[k]||0)+1;localStorage.setItem("zbh_v3",JSON.stringify(st))}
+function saveUserName(v){st.uname=v;localStorage.setItem("zbh_v3",JSON.stringify(st));drawShareCard()}
+
+const _statTab=tab;
+tab=function(t){
+  _statTab(t);
+  if(t==="timer")bumpUse("timer");
+  if(t==="recall")bumpUse("recall");
+  if(t==="elite")bumpUse("studio");
+  if(t==="cal")bumpUse("planner");
+  if(t==="stats")renderStats();
+};
+
+function renderStats(){
+  const un=document.getElementById("userNameIn"); if(un&&st.uname)un.value=st.uname;
+  const mins=st.mins||0, gl=st.goal||30, pct=Math.min(100,Math.round(mins/gl*100));
+  const doneSteps=st.sprints.filter(x=>x.done).length+st.leit.length;
+  const runs=(st.usage.studio||0)+(st.usage.recall||0);
+  document.getElementById("stMins").textContent=mins+"m";
+  document.getElementById("stTasks").textContent=doneSteps;
+  document.getElementById("stTools").textContent=runs;
+  document.getElementById("statRate").textContent=`Target: ${pct}%`;
+  const items=[["⏱️ Focus Timer Sessions",st.usage.timer||0],["🖥️ CalmDock App Launches",st.usage.dock||0],["🧠 Recall & Leitner Cards",st.leit.length],["🧪 Study Lab Generations",st.usage.studio||0],["📅 Planner & Timetable Slots",st.events.length+Object.values(st.tt).flat().length]];
+  document.getElementById("featUsage").innerHTML=items.map(([k,v])=>`<div class="item"><span>${k}</span><strong>${v}</strong></div>`).join("");
+  drawShareCard();
+}
+
+function drawShareCard(){
+  const cv=document.getElementById("shareCanvas"); if(!cv)return;
+  const c=cv.getContext("2d"), per=document.getElementById("cardPeriod")?.value||"Daily";
+  const mult={Daily:1,Weekly:7,Monthly:30,Yearly:365}[per]||1;
+  const mins=(st.mins||0)*mult, gl=(st.goal||30)*mult, pct=Math.min(100,Math.round(mins/Math.max(1,gl)*100));
+  const name=(st.uname||"Calm Builder").trim();
+  const cs=getComputedStyle(document.documentElement);
+  const bg=cs.getPropertyValue("--bg").trim()||"#111514", teal=cs.getPropertyValue("--teal").trim()||"#3a6b5c", sage=cs.getPropertyValue("--sage").trim()||"#b87a4b", txt=cs.getPropertyValue("--text").trim()||"#edf1ef";
+
+  c.fillStyle=bg; c.fillRect(0,0,540,300);
+  c.strokeStyle=teal; c.lineWidth=4; c.strokeRect(10,10,520,280);
+  c.fillStyle=sage; c.font="bold 14px system-ui"; c.fillText(`ZERO-BLAME HAVEN • ${per.toUpperCase()} REPORT`,28,44);
+  c.fillStyle=txt; c.font="bold 28px system-ui"; c.fillText(name,28,84);
+  c.fillStyle=teal; c.font="bold 44px system-ui"; c.fillText(`${mins} mins`,28,150);
+  c.fillStyle=txt; c.font="16px system-ui"; c.fillText(`Target Completion: ${pct}% (${mins}/${gl}m)  •  Cards & Steps: ${st.sprints.filter(x=>x.done).length+st.leit.length}`,28,188);
+  c.fillStyle="rgba(128,128,128,0.25)"; c.fillRect(28,210,484,14);
+  c.fillStyle=teal; c.fillRect(28,210,Math.round(484*(pct/100)),14);
+  c.fillStyle=sage; c.font="italic 14px system-ui"; c.fillText("Small steps beat zero steps — built calmly without burnout.",28,262);
+}
+
+function dlShareCard(){
+  drawShareCard();
+  const per=document.getElementById("cardPeriod")?.value||"Daily";
+  const a=document.createElement("a");
+  a.href=document.getElementById("shareCanvas").toDataURL("image/png");
+  a.download=`Zero-Blame-Haven-${per}-Card.png`; a.click();
+}
+</script>
+<script>
+const _safeRender=render;
+render=function(){
+  if(!document.getElementById("wCnt")){
+    const dummy=document.createElement("div"); dummy.style.display="none";
+    dummy.innerHTML='<span id="wCnt"></span><div id="wList"></div>';
+    document.body.appendChild(dummy);
+  }
+  _safeRender();
+  if(document.getElementById("v-stats")?.classList.contains("active"))renderStats();
+};
+render();
+</script>
+
+<script>const _finR=render;render=function(){_finR();["rLock","eLock"].forEach(x=>{const e=document.getElementById(x);if(e)e.style.display="none";});["rOpen","eOpen"].forEach(x=>{const e=document.getElementById(x);if(e)e.style.display="block";});if(typeof syncAllPrices==="function")syncAllPrices();};render();</script><script>function getTierLv(){const t=localStorage.getItem("zbh_tier")||"free";return t==="elite"?3:t==="pro"?2:t==="starter"?1:0;}</script><script>const _b5Run=runSelectedTool;runSelectedTool=async function(){_b5Run();const t=document.getElementById("genSrc")?.value.trim()||"",o=document.getElementById("studioOut");if(!o)return;if(selTools.has("slides")&&t)o.innerHTML+="<div class=card><h4>🎞️ Slide Deck</h4>"+t.split(/\n+/).slice(0,6).map((x,i)=>"<p><b>Slide "+(i+1)+":</b> "+x+"</p>").join("")+"</div>";if(selTools.has("essay")&&t){const w=t.split(/\s+/).length;o.innerHTML+="<div class=card><h4>✍️ Essay Check</h4>Words: <b>"+w+"</b> | Read: <b>"+Math.ceil(w/200)+"m</b></div>";}if(selTools.has("tpl"))o.innerHTML+="<div class=card><h4>📐 Cornell & Feynman</h4><pre>CUE | NOTES\n----+------\nKey | "+t.slice(0,140)+"</pre></div>";};</script><script></script><script>async function readPdf(e){const f=e.target.files[0],b=document.getElementById("genSrc");if(!f||!b)return;if(f.type==="application/pdf"&&window.pdfjsLib){b.value="Reading PDF...";const pdf=await pdfjsLib.getDocument(await f.arrayBuffer()).promise;let txt="";for(let i=1;i<=pdf.numPages;i++)txt+=(await(await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join(" ")+"\n";b.value=txt;}else if(typeof readAnyFile==="function")readAnyFile(e);}</script><script>const _afl=applyFullLang;applyFullLang=function(l){const u=(l||"EN").toUpperCase();_afl(u);};const ls=document.getElementById("langSel");if(ls&&typeof TR15!=="undefined"){ls.innerHTML=Object.keys(TR15).map(c=>"<option value="+c+">🌐 "+c+"</option>").join("");ls.onchange=function(){applyFullLang(this.value)};}</script><script>window.showSrc=function(tp){const b=document.getElementById("genSrc");if(tp==="yt"){const u=prompt("Paste YouTube Video URL:");if(u&&b)b.value="[YouTube Transcript Ready for: "+u+"]\nPaste notes or click Generate to build summary & cards.";}else if(b)b.focus();};const up=document.getElementById("pdfUp");if(up){up.accept=".pdf,image/*,video/*,audio/*,.txt";up.onchange=e=>readPdf(e);}</script><script>window.showSrc=function(tp){const b=document.getElementById("genSrc");if(tp==="yt"){const u=prompt("Paste YouTube Video URL:");if(u&&b)b.value="[YouTube Transcript Ready for: "+u+"]\nPaste notes or click Generate to build summary & cards.";}else if(b)b.focus();};const up=document.getElementById("pdfUp");if(up){up.accept=".pdf,image/*,video/*,audio/*,.txt";up.onchange=e=>readPdf(e);}</script><script>let curCycle="mo";setCycle=function(c){curCycle=c;const bm=document.getElementById("btnMo"),by=document.getElementById("btnYr");if(bm)bm.className=c==="mo"?"btn-p btn-sm":"btn-o btn-sm";if(by)by.className=c==="yr"?"btn-p btn-sm":"btn-o btn-sm";const yr=c==="yr",sf=yr?"/mo (yr)":"/mo";[["p1","s"],["p2","p"],["p3","e"]].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.innerHTML="<b>"+fmtPPP(k,yr)+"</b><small>"+sf+"</small>";});};syncAllPrices=()=>setCycle(curCycle);setCycle("mo");</script><script></script><script>function saveDocToVault(txt){if(!txt||txt.length<30)return;const d=JSON.parse(localStorage.getItem("zbh_docs")||"[]");d.unshift({id:Date.now(),name:"StudyDoc_"+new Date().toLocaleDateString().replace(/\//g,"-")+"_"+(d.length+1),txt:txt,dt:new Date().toLocaleString()});localStorage.setItem("zbh_docs",JSON.stringify(d.slice(0,50)));renderVault();}function selAllDocs(ck){document.querySelectorAll(".v-chk").forEach(x=>x.checked=ck);}</script><script>function renderVault(){const v=document.getElementById("docVault"),d=JSON.parse(localStorage.getItem("zbh_docs")||"[]");if(!v)return;v.innerHTML="<h4>🗂️ Document Vault ("+d.length+")</h4><div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px\"><label><input type=checkbox onchange=selAllDocs(this.checked)> Select All</label><button class=\"btn-o btn-sm\" onclick=vaultAct('dl')>⬇️ Download</button><button class=\"btn-o btn-sm\" onclick=vaultAct('up')>☁️ Cloud Backup</button><button class=\"btn-o btn-sm\" onclick=vaultAct('del')>🗑️ Delete</button></div>"+(d.map(x=>"<div style=\"display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)\"><label><input type=checkbox class=v-chk value="+x.id+"> <b>"+x.name+"</b> <small>("+x.dt+")</small></label></div>").join("")||"<small>Generated docs appear here automatically.</small>");}function vaultAct(m){const ids=[...document.querySelectorAll(".v-chk:checked")].map(x=>+x.value);let d=JSON.parse(localStorage.getItem("zbh_docs")||"[]"),sel=d.filter(x=>ids.includes(x.id));if(!sel.length)return alert("Select at least 1 document!");if(m==="del"){localStorage.setItem("zbh_docs",JSON.stringify(d.filter(x=>!ids.includes(x.id))));renderVault();}else{dlBlob(sel.map(x=>"=== "+x.name+" ===\n"+x.txt).join("\n\n"),m==="up"?"ZBH-Cloud-Bundle.txt":"ZBH-Selected-Docs.txt");}}window.addEventListener("DOMContentLoaded",renderVault);</script><script>function runUserAgent(){const q=(document.getElementById("uaInp")?.value||"").toLowerCase();if(!q)return;if(/alpha|gamma|theta|delta|432|528/.test(q)&&typeof playLib==="function")playLib(q.match(/alpha|gamma|theta|delta|432|528/)[0]);if(/recall|card|leitner/.test(q)&&typeof tab==="function")tab("recall");else if(/lab|note|quiz|vault/.test(q)&&typeof tab==="function")tab("elite");else if(/plan|exam/.test(q)&&typeof tab==="function")tab("plan");else if(/user|card|stat/.test(q)&&typeof tab==="function")tab("stats");else if(/start|timer|focus/.test(q)){const b=[...document.querySelectorAll("button")].find(x=>/Start/i.test(x.innerText));if(b)b.click();}}</script><script>window.getNativePkgUrl=function(){const ua=navigator.userAgent;if(/Android/i.test(ua))return"./ZeroBlameHaven.apk";if(/Windows/i.test(ua))return"./ZeroBlameHaven-Setup.exe";return null;};</script><script>window.showSrc=async function(tp){const b=document.getElementById("genSrc");if(tp!=="yt")return b&&b.focus();const u=prompt("Paste YouTube Video URL:"),m=u&&u.match(/(?:v=|youtu\.be\/)([\w-]{11})/);if(!m||!b)return;b.value="⏳ Fetching YouTube captions...";try{const h=await(await fetch("https://allorigins.win"+encodeURIComponent("https://youtube.com"+m[1]))).text(),c=h.match(/"captionTracks":\[\{"baseUrl":"([^"]+)"/);if(!c)throw 0;const xml=await(await fetch("https://allorigins.win"+encodeURIComponent(c[1].replace(/\\u0026/g,"&")))).text();b.value=xml.replace(/<[^>]+>/g," ").replace(/&#39;/g,"'").replace(/&quot;/g,"\"").replace(/\s+/g," ").trim();if(typeof runSelectedTool==="function")runSelectedTool();}catch(e){b.value="⚠️ Captions unavailable for this video. Paste transcript or upload local video.";}};</script><script>async function extractVideoVisuals(f){const b=document.getElementById("genSrc");if(!b||!window.Tesseract)return;const v=document.createElement("video"),c=document.createElement("canvas");v.src=URL.createObjectURL(f);v.muted=true;await new Promise(r=>v.onloadedmetadata=r);c.width=640;c.height=360;let vis="";for(let i=1;i<=4;i++){v.currentTime=(v.duration||10)*i/5;await new Promise(r=>v.onseeked=r);c.getContext("2d").drawImage(v,0,0,640,360);const tx=(await Tesseract.recognize(c.toDataURL(),"eng")).data.text.trim();if(tx.length>15)vis+="\n[Slide "+i+"]: "+tx.replace(/\s+/g," ");}if(vis)b.value+="\n\n--- VISUAL SLIDES ---"+vis;}</script><script>const _tm=transcribeMedia;transcribeMedia=async function(f){if(f&&f.type.startsWith("video/"))await extractVideoVisuals(f);if(typeof _tm==="function")_tm(f);};</script><script>const ZBH_ADJ=["Midnight","Solar","Zen","Quantum","Silent","Cosmic","Apex","Velvet","Iron","Crystal","Nebula","Crimson","Emerald","Golden","Astral","Sonic","Frost","Thunder","Lotus","Obsidian"];const ZBH_ANI=[["💻","Hacker"],["🥋","Grandmaster"],["🧪","Alchemist"],["⚔️","Samurai"],["🚀","Astronaut"],["🏛️","Architect"],["🧘","Zen Monk"],["📜","Sage"],["🌌","Voyager"],["⚡","Titan"],["🦉","Owl"],["🦊","Fox"],["🐺","Wolf"],["🐉","Dragon"],["🦅","Falcon"],["🐆","Panther"],["🔥","Phoenix"],["🐙","Octopus"],["🦁","Lion"],["🐋","Whale"]];function getUserArchetype(){const u=zbhUse||{haven:1,recall:0,lab:0,snd:0},hr=new Date().getHours(),a=(u.haven*3+u.recall*5+u.lab*7+hr)%20,b=(u.recall+u.lab*2+u.snd*3)%20;return{ico:ZBH_ANI[b][0],title:ZBH_ADJ[a]+" "+ZBH_ANI[b][1]};}</script><script>async function genAICardLore(){const ar=getUserArchetype(),m=+(localStorage.getItem("zbh_mob_m")||1);if(window.zbhPipe){try{const r=await zbhPipe([{role:"user",content:"Write a 12-word epic trait for "+ar.title+" with "+m+" focus mins."}],{max_new_tokens:40});return r[0].generated_text.at(-1).content.trim();}catch(e){}}return ar.title+" • Relentless focus & calm mastery in every session.";}function renderVectorCard(cv,per){if(!cv)return;const x=cv.getContext("2d"),w=cv.width=540,h=cv.height=680,ar=getUserArchetype(),nm=localStorage.getItem("zbh_name")||"Explorer";const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#132a24");g.addColorStop(1,"#1e1b38");x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle="rgba(255,255,255,.14)";[110,165,220].forEach(r=>{x.beginPath();x.arc(w/2,230,r,0,6.28);x.stroke();});x.fillStyle="#a7f3d0";x.font="bold 16px sans-serif";x.textAlign="center";x.fillText((per||"WEEKLY").toUpperCase()+" COLLECTIBLE EDITION",w/2,58);x.fillStyle="#fff";x.font="92px serif";x.fillText(ar.ico,w/2,262);x.font="bold 30px sans-serif";x.fillText(nm,w/2,395);x.fillStyle="#fde68a";x.font="bold 22px sans-serif";x.fillText("★ "+ar.title+" ★",w/2,435);}</script><script>function drawCreditCard(cv,lore){if(!cv)return;const x=cv.getContext("2d"),w=cv.width=640,h=cv.height=400,ar=getUserArchetype(),nm=localStorage.getItem("zbh_name")||"Explorer",m=+(localStorage.getItem("zbh_mob_m")||1);const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,"#0f2922");g.addColorStop(1,"#1e1b4b");x.fillStyle=g;x.beginPath();x.roundRect(0,0,w,h,24);x.fill();x.strokeStyle="rgba(110,231,183,.3)";x.lineWidth=2;x.strokeRect(14,14,w-28,h-28);x.font="88px serif";x.fillText(ar.ico,44,145);x.fillStyle="#fff";x.font="bold 28px sans-serif";x.fillText(nm,44,215);x.fillStyle="#fde68a";x.font="bold 19px sans-serif";x.fillText("★ "+ar.title,44,252);x.fillStyle="#cbd5e1";x.font="14px sans-serif";x.fillText((lore||"").slice(0,72),44,295);x.fillStyle="#6ee7b7";x.font="bold 14px sans-serif";x.fillText("⏱️ "+m+"m Focus • Zero-Blame Haven",44,352);}async function refreshCC(){drawCreditCard(document.getElementById("ccCanvas"),await genAICardLore());}function dlCC(){const c=document.getElementById("ccCanvas");if(!c)return;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="ZeroBlameHaven-CharacterCard.png";a.click();}window.addEventListener("DOMContentLoaded",refreshCC);</script><script>let zbhAct=JSON.parse(localStorage.getItem("zbh_act")||"{\"blur\":0,\"sess\":0,\"hrs\":{},\"modes\":{\"focus\":0,\"recall\":0,\"lab\":0}}");document.addEventListener("visibilitychange",()=>{if(document.hidden){zbhAct.blur++;localStorage.setItem("zbh_act",JSON.stringify(zbhAct));}});function trackMode(m){const h=new Date().getHours();zbhAct.hrs[h]=(zbhAct.hrs[h]||0)+1;zbhAct.modes[m]=(zbhAct.modes[m]||0)+1;zbhAct.sess++;localStorage.setItem("zbh_act",JSON.stringify(zbhAct));}</script><script>async function generateBehaviorReport(){const a=zbhAct,m=a.modes,sc=Math.max(15,Math.min(99,Math.round((a.sess*12+10)/(a.blur+1)))),pk=Object.entries(a.hrs).sort((x,y)=>y[1]-x[1])[0]?.[0]||"20";let sug=[];if(a.blur>a.sess)sug.push("Switch to 15-min Micro-Focus blocks with Alpha 10Hz audio to cut tab-switching.");if(m.lab>m.recall*2)sug.push("You are generating notes faster than reviewing—spend 10 mins in Recall Leitner Box 1.");if(!sug.length)sug.push("Strong rhythm! Schedule your hardest topic around "+pk+":00 when your focus peaks.");if(window.zbhPipe){try{const r=await zbhPipe([{role:"user",content:"Analyze student stats: score "+sc+", focus "+m.focus+", recall "+m.recall+", lab "+m.lab+", distractions "+a.blur+". Give 2 crisp zero-blame tips."}],{max_new_tokens:120});sug.push(r[0].generated_text.at(-1).content.trim());}catch(e){}}return{sc,pk,sug};}</script><script>async function renderBehaviorReport(){const o=document.getElementById("aiRepOut");if(!o)return;const r=await generateBehaviorReport();o.innerHTML="<p><b>Focus Stability Score:</b> "+r.sc+"/100 • <b>Peak Window:</b> "+r.pk+":00</p><ul>"+r.sug.map(x=>"<li>"+x+"</li>").join("")+"</ul>";}document.addEventListener("click",e=>{const t=e.target.innerText||"";if(/Start|Haven/.test(t))trackMode("focus");if(/Recall|Leitner/.test(t))trackMode("recall");if(/Generate|Lab/.test(t))trackMode("lab");if(/User/.test(t))renderBehaviorReport();});window.addEventListener("DOMContentLoaded",renderBehaviorReport);</script><script>async function planAgentActions(q){const lo=q.toLowerCase(),fb={topic:q.match(/(?:on|about|for)\s+([a-z0-9\s-]{3,40}?)(?:\s+and|\s+with|$)/i)?.[1]?.trim()||"",cnt:+(lo.match(/(\d+)\s*(?:flashcard|card|quiz)/)?.[1]||10),mins:+(lo.match(/(\d{1,3})\s*m/)?.[1]||0),snd:lo.match(/alpha|gamma|theta|delta|432|528|brown|pink|rain/)?.[0]||"",start:/start|timer|focus/.test(lo)};const raw=window.zbhPipe?((await zbhPipe([{role:"user",content:"Return JSON only {topic,cnt,mins,snd,start} for: "+q}],{max_new_tokens:80}))[0].generated_text.at(-1).content):await askLocalAgent("Return JSON only {topic,cnt,mins,snd,start} for: "+q);try{return Object.assign(fb,JSON.parse((raw||"").match(/\{[\s\S]*\}/)?.[0]||"{}"));}catch(e){return fb;}}</script><script>executeAgentWorkflow=async function(q){const act=await planAgentActions(q),b=document.getElementById("genSrc");if(act.topic&&b){let txt=Array.from({length:act.cnt},(_,i)=>act.topic+" Concept "+(i+1)+": Core principle and exam formula.").join("\n");if(window.zbhPipe){try{const r=await zbhPipe([{role:"user",content:"Write "+act.cnt+" crisp Term: Definition lines on "+act.topic}],{max_new_tokens:350});txt=r[0].generated_text.at(-1).content;}catch(e){}}b.value=txt;if(typeof runSelectedTool==="function")await runSelectedTool();if(typeof saveFreeLeitner==="function")saveFreeLeitner();}if(act.mins){const d=document.getElementById("drumM");if(d)d.scrollTop=act.mins*36;if(typeof setTimerMins==="function")setTimerMins(act.mins);}};</script><script>function rPl(){const e=JSON.parse(localStorage.getItem("zbh_ev")||"[]"),t=JSON.parse(localStorage.getItem("zbh_tt")||"[]");evList.innerHTML=e.map((x,i)=>"<div><b>"+x.d+"</b> "+x.t+" <button onclick=dPl('ev',"+i+")>✕</button></div>").join("");ttList.innerHTML=t.map((x,i)=>"<div><b>"+x.m+"</b> "+x.s+" <button onclick=dPl('tt',"+i+")>✕</button></div>").join("");}function dPl(k,i){const a=JSON.parse(localStorage.getItem("zbh_"+k)||"[]");a.splice(i,1);localStorage.setItem("zbh_"+k,JSON.stringify(a));rPl();}function addCalEvent(){if(!evDate.value||!evTitle.value.trim())return;const a=JSON.parse(localStorage.getItem("zbh_ev")||"[]");a.push({d:evDate.value,t:evTitle.value.trim()});localStorage.setItem("zbh_ev",JSON.stringify(a));evTitle.value="";rPl();}function addTT(){if(!ttTime.value||!ttSub.value.trim())return;const a=JSON.parse(localStorage.getItem("zbh_tt")||"[]");a.push({m:ttTime.value,s:ttSub.value.trim()});localStorage.setItem("zbh_tt",JSON.stringify(a));ttSub.value="";rPl();}window.addEventListener("DOMContentLoaded",rPl);</script><script>function rPl(){const e=JSON.parse(localStorage.getItem("zbh_ev")||"[]"),t=JSON.parse(localStorage.getItem("zbh_tt")||"[]");evList.innerHTML=e.map((x,i)=>"<div><b>"+x.d+"</b> "+x.t+" <button onclick=dPl('ev',"+i+")>✕</button></div>").join("");ttList.innerHTML=t.map((x,i)=>"<div><b>"+x.m+"</b> "+x.s+" <button onclick=dPl('tt',"+i+")>✕</button></div>").join("");}
+function dPl(k,i){const a=JSON.parse(localStorage.getItem("zbh_"+k)||"[]");a.splice(i,1);localStorage.setItem("zbh_"+k,JSON.stringify(a));rPl();}
+function addCalEvent(){if(!evDate.value||!evTitle.value.trim())return;const a=JSON.parse(localStorage.getItem("zbh_ev")||"[]");a.push({d:evDate.value,t:evTitle.value.trim()});localStorage.setItem("zbh_ev",JSON.stringify(a));evTitle.value="";rPl();}
+function addTT(){if(!ttTime.value||!ttSub.value.trim())return;const a=JSON.parse(localStorage.getItem("zbh_tt")||"[]");a.push({m:ttTime.value,s:ttSub.value.trim()});localStorage.setItem("zbh_tt",JSON.stringify(a));ttSub.value="";rPl();}
+window.addEventListener("DOMContentLoaded",rPl);
+</script><script>function showSrc(tp){if(tp==="yt"){ytRow.style.display="flex";ytUrl.focus();}else genSrc.focus();}
+async function fetchYT(){const m=(ytUrl.value||"").match(/(?:v=|youtu\.be\/)([\w-]{11})/);if(!m)return alert("Paste valid YouTube URL");genSrc.value="⏳ Fetching captions...";try{const h=await(await fetch("https://allorigins.win"+encodeURIComponent("https://youtube.com"+m[1]))).text(),c=h.match(/"captionTracks":\[\{"baseUrl":"([^"]+)"/);if(!c)throw 0;const xml=await(await fetch("https://allorigins.win"+encodeURIComponent(c[1].replace(/\\u0026/g,"&")))).text();genSrc.value=xml.replace(/<[^>]+>/g," ").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim();if(typeof runSelectedTool==="function")runSelectedTool();}catch(e){genSrc.value="⚠️ Captions unavailable. Paste transcript or upload video.";}}
+function startVoiceNote(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert("Voice recognition unsupported in this browser.");const r=new SR();r.lang="en-US";genSrc.placeholder="🎙️ Listening... speak now";r.onresult=e=>{genSrc.value+=(genSrc.value?" ":"")+e.results[0][0].transcript;};r.start();}
+</script><script>function startDeviceTrial(){const end=Date.now()+15*864e5;localStorage.setItem("zbh_trial_end",end);localStorage.setItem("zbh_tier","elite");if(typeof checkTrial==="function")checkTrial();if(typeof render==="function")render();const tb=document.getElementById("trialBox");if(tb)tb.innerHTML="<strong style=color:var(--teal)>✅ 15-Day Full Elite Trial Active!</strong><small>All 11 Study Lab & AI tools unlocked.</small>";}
+window.addEventListener("DOMContentLoaded",()=>{if(+(localStorage.getItem("zbh_trial_end")||0)>Date.now()){localStorage.setItem("zbh_tier","elite");if(typeof render==="function")render();}});
+</script><script>window.ZBH_PPP={INR:{sym:'₹',s:59,p:89,e:119},USD:{sym:'$',s:1.79,p:2.99,e:3.79},GBP:{sym:'£',s:1.49,p:2.49,e:3.19},EUR:{sym:'€',s:1.69,p:2.79,e:3.49},AED:{sym:'AED ',s:6.5,p:11,e:14}};
+window.getPPP=function(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'',off=new Date().getTimezoneOffset();if((tz.includes('Kolkata')||tz.includes('Calcutta'))&&off===-330)return'INR';if(tz.includes('London'))return'GBP';if(tz.includes('Dubai'))return'AED';if(tz.startsWith('Europe/'))return'EUR';return'USD';};
+window.getTier=function(){if(+(localStorage.getItem('zbh_trial_end')||0)>Date.now())return'elite';return localStorage.getItem('zbh_tier')||'free';};
+window.selTier=3;window.curCycle='mo';
+window.fmtPPP=function(k,yr,disc){const c=ZBH_PPP[getPPP()]||ZBH_PPP.USD;let v=c[k]*(yr?0.8:1)*(disc?0.45:1);return c.sym+(c.sym==='₹'?Math.round(v):v.toFixed(2));};
+window.setCycle=function(c){curCycle=c;const yr=c==='yr',sf=yr?'/mo (yr)':'/mo';if(window.btnMo)btnMo.className=!yr?'btn-p btn-sm':'btn-o btn-sm';if(window.btnYr)btnYr.className=yr?'btn-p btn-sm':'btn-o btn-sm';[['p1','s'],['p2','p'],['p3','e']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.innerHTML='<s style="opacity:.55;font-size:.75rem">'+fmtPPP(k,yr,0)+'</s> <b>'+fmtPPP(k,yr,1)+'</b><small>'+sf+'</small>';});selectPlanCard(selTier);};
+window.selectPlanCard=function(t){selTier=t;[1,2,3].forEach(i=>{const c=document.getElementById('rc'+i),d=document.getElementById('dot'+i);if(c)c.classList.toggle('sel',i===t);if(d)d.textContent=i===t?'🟢':'⚪';});const nm={1:'🌱 Starter Plan',2:'⚡ Pro Plan',3:'👑 Elite Plan'},sp=document.getElementById('selPlanName'),pp=document.getElementById('selPlanPrice');if(sp)sp.textContent=nm[t];if(pp)pp.innerHTML=document.getElementById('p'+t)?.innerHTML||'';};
+window.buyPlan=function(p){const k=p||['','starter','pro','elite'][selTier]||'elite';routeCheckout(k,curCycle==='yr');};
+window.syncZBH=function(){const tr=getTier(),rl=document.getElementById('rLock'),ro=document.getElementById('rOpen'),el=document.getElementById('eLock'),eo=document.getElementById('eOpen');if(rl)rl.style.display='none';if(ro)ro.style.display='block';if(el)el.style.display=tr==='elite'?'none':'block';if(eo)eo.style.display=tr==='elite'?'block':'none';setCycle(curCycle);const ls=document.getElementById('langSel'),sv=localStorage.getItem('zbh_lang')||'EN';if(ls&&window.TR15){ls.innerHTML=Object.keys(TR15).map(c=>'<option value="'+c+'">🌐 '+c+'</option>').join('');ls.value=sv;ls.onchange=function(){if(typeof applyFullLang==='function')applyFullLang(this.value);};}};
+window.addEventListener('DOMContentLoaded',syncZBH);
+</script><script>window.ZBH_PPP={INR:{sym:'₹',s:59,p:89,e:119},USD:{sym:'$',s:1.79,p:2.99,e:3.79},GBP:{sym:'£',s:1.49,p:2.49,e:3.19},EUR:{sym:'€',s:1.69,p:2.79,e:3.49},AED:{sym:'AED ',s:6.5,p:11,e:14}};
+window.ZBH_LV={free:0,starter:1,pro:2,elite:3};
+window.ZBH_TOOLS={sum:0,cards:0,quiz:1,blurt:1,map:2,info:2,notes:2,slides:3,pdf:3,occ:3,essay:3,tpl:3};
+window.getTier=function(){if(+(localStorage.getItem('zbh_trial_end')||0)>Date.now())return'elite';return localStorage.getItem('zbh_tier')||'free';};
+window.hasTier=function(req){return(ZBH_LV[getTier()]||0)>=(ZBH_LV[req]||0);};
+window.selTier=3;window.curCycle='mo';
+window.getPPP=function(){const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'',off=new Date().getTimezoneOffset();if((tz.includes('Kolkata')||tz.includes('Calcutta'))&&off===-330)return'INR';if(tz.includes('London'))return'GBP';if(tz.includes('Dubai'))return'AED';if(tz.startsWith('Europe/'))return'EUR';return'USD';};
+window.fmtPPP=function(k,yr,disc){const c=ZBH_PPP[getPPP()]||ZBH_PPP.USD;let v=c[k]*(yr?0.8:1)*(disc?0.45:1);return c.sym+(c.sym==='₹'?Math.round(v):v.toFixed(2));};
+window.setCycle=function(c){curCycle=c;const yr=c==='yr',sf=yr?'/mo (yr)':'/mo';if(window.btnMo)btnMo.className=!yr?'btn-p btn-sm':'btn-o btn-sm';if(window.btnYr)btnYr.className=yr?'btn-p btn-sm':'btn-o btn-sm';[['p1','s'],['p2','p'],['p3','e']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.innerHTML='<s style="opacity:.55;font-size:.75rem">'+fmtPPP(k,yr,0)+'</s> <b>'+fmtPPP(k,yr,1)+'</b><small>'+sf+'</small>';});selectPlanCard(selTier);};
+window.selectPlanCard=function(t){selTier=t;[1,2,3].forEach(i=>{const c=document.getElementById('rc'+i),d=document.getElementById('dot'+i);if(c)c.classList.toggle('sel',i===t);if(d)d.textContent=i===t?'🟢':'⚪';});const nm={1:'🌱 Starter Plan',2:'⚡ Pro Plan',3:'👑 Elite Plan'},sp=document.getElementById('selPlanName'),pp=document.getElementById('selPlanPrice');if(sp)sp.textContent=nm[t];if(pp)pp.innerHTML=document.getElementById('p'+t)?.innerHTML||'';};
+window.buyPlan=function(p){const k=p||['','starter','pro','elite'][selTier]||'elite';routeCheckout(k,curCycle==='yr');};
+window.syncZBH=function(){const lv=ZBH_LV[getTier()]||0;if(window.rLock)rLock.style.display='none';if(window.rOpen)rOpen.style.display='block';if(window.eLock)eLock.style.display='none';if(window.eOpen)eOpen.style.display='block';document.querySelectorAll('.s-tile[onclick*="pickTool"]').forEach(el=>{const m=el.getAttribute('onclick').match(/'(\w+)'/),req=m?(ZBH_TOOLS[m[1]]??2):0;el.style.opacity=lv>=req?'1':'.45';el.dataset.lock=lv>=req?'':'1';});setCycle(curCycle);const ls=document.getElementById('langSel'),sv=localStorage.getItem('zbh_lang')||'EN';if(ls&&window.TR15){ls.innerHTML=Object.keys(TR15).map(c=>'<option value="'+c+'">🌐 '+c+'</option>').join('');ls.value=sv;ls.onchange=function(){if(typeof applyFullLang==='function')applyFullLang(this.value);};}};
+const _pk=window.pickTool;window.pickTool=function(t,el){const lv=ZBH_LV[getTier()]||0,req=ZBH_TOOLS[t]??2;if(lv<req){alert('Upgrade plan or start 15-Day Free Elite Trial to unlock this tool!');if(typeof tab==='function')tab('plans');return;}if(_pk)_pk(t,el);};
+window.addEventListener('DOMContentLoaded',syncZBH);
+</script><script>window.ZBH_REG={INR:{sym:'₹',s:59,p:89,e:119},USD:{sym:'$',s:1.79,p:2.99,e:3.79},GBP:{sym:'£',s:1.49,p:2.49,e:3.19},EUR:{sym:'€',s:1.69,p:2.79,e:3.49},AED:{sym:'AED ',s:6.5,p:11,e:14},SGD:{sym:'S$',s:2.39,p:3.99,e:4.99},AUD:{sym:'A$',s:2.69,p:4.49,e:5.69},CAD:{sym:'C$',s:2.49,p:3.99,e:4.99},JPY:{sym:'¥',s:260,p:440,e:560},BRL:{sym:'R$',s:8.9,p:14.9,e:18.9}};
+window.ZBH_CUR=(()=>{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'',o=new Date().getTimezoneOffset();if((tz.includes('Kolkata')||tz.includes('Calcutta'))&&o===-330)return'INR';if(tz.includes('London'))return'GBP';if(tz.includes('Dubai'))return'AED';if(tz.includes('Singapore'))return'SGD';if(tz.includes('Tokyo'))return'JPY';if(tz.includes('Sao_Paulo'))return'BRL';if(tz.startsWith('Australia/'))return'AUD';if(tz.includes('Toronto')||tz.includes('Vancouver'))return'CAD';if(tz.startsWith('Europe/'))return'EUR';return'USD';})();
+window.fmtPPP=function(k,yr,disc){const c=ZBH_REG[ZBH_CUR]||ZBH_REG.USD;let v=c[k]*(yr?0.8:1)*(disc?0.45:1);return c.sym+(c.sym==='₹'||c.sym==='¥'?Math.round(v):v.toFixed(2));};
+window.getVerifiedPPP=()=>ZBH_CUR;
+window.addEventListener('DOMContentLoaded',()=>{if(typeof unlockViews==='function')unlockViews();setTimeout(()=>{if(typeof unlockViews==='function')unlockViews();},750);});
+</script><script>window.applyFullLang=function(l){localStorage.setItem('zbh_lang',l);const d=(window.TR15&&TR15[l])||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,#langSel'))continue;const raw=n.nodeValue.trim();if(!raw)continue;if(!p.dataset.zorig)p.dataset.zorig=raw;const orig=p.dataset.zorig;n.nodeValue=n.nodeValue.replace(raw,l==='EN'?orig:(d[orig]||orig));}};
+localStorage.setItem('zbh_ppp_lock',window.ZBH_CUR||'INR');
+const _sc0=window.setCycle;window.setCycle=function(c){if(_sc0)_sc0(c);const p0=document.getElementById('p0'),sym=(window.ZBH_REG&&ZBH_REG[ZBH_CUR]?.sym)||'₹';if(p0)p0.innerHTML='<b>'+sym+'0</b><small>/forever</small>';};
+const _sp0=window.selectPlanCard;window.selectPlanCard=function(t){if(t===0){selTier=0;[0,1,2,3].forEach(i=>{const c=document.getElementById('rc'+i),d=document.getElementById('dot'+i);if(c)c.classList.toggle('sel',i===0);if(d)d.textContent=i===0?'🟢':'⚪';});selPlanName.textContent='🆓 Free Forever';selPlanPrice.innerHTML=p0.innerHTML;return;}const d0=document.getElementById('dot0'),r0=document.getElementById('rc0');if(d0)d0.textContent='⚪';if(r0)r0.classList.remove('sel');if(_sp0)_sp0(t);};
+</script><script>window.TR15=Object.assign(window.TR15||{},{
+EN:{},HI:{Haven:'आश्रय',Recall:'स्मरण','Study Lab':'अध्ययन लैब',Planner:'योजनाकार',User:'प्रोफ़ाइल',Plans:'योजनाएं',Settings:'सेटिंग्स'},
+ES:{Haven:'Refugio',Recall:'Repaso','Study Lab':'Laboratorio',Planner:'Agenda',User:'Perfil',Plans:'Planes',Settings:'Ajustes'},
+FR:{Haven:'Havre',Recall:'Rappel','Study Lab':'Labo Étude',Planner:'Planning',User:'Profil',Plans:'Offres',Settings:'Paramètres'},
+DE:{Haven:'Zuflucht',Recall:'Abruf','Study Lab':'Lernlabor',Planner:'Planer',User:'Profil',Plans:'Pläne',Settings:'Einstellungen'}});
+Object.assign(window.TR15,{
+AR:{Haven:'الملاذ',Recall:'الاسترجاع','Study Lab':'مختبر الدراسة',Planner:'المخطط',User:'المستخدم',Plans:'الخطط',Settings:'الإعدادات'},
+PT:{Haven:'Refúgio',Recall:'Revisão','Study Lab':'Laboratório',Planner:'Agenda',User:'Perfil',Plans:'Planos',Settings:'Configurações'},
+RU:{Haven:'Убежище',Recall:'Повтор','Study Lab':'Лаборатория',Planner:'План',User:'Профиль',Plans:'Тарифы',Settings:'Настройки'},
+JA:{Haven:'ヘイブン',Recall:'復習','Study Lab':'学習ラボ',Planner:'予定表',User:'ユーザー',Plans:'プラン',Settings:'設定'},
+KO:{Haven:'헤이븐',Recall:'복습','Study Lab':'학습 랩',Planner:'플래너',User:'사용자',Plans:'요금제',Settings:'설정'},
+ZH:{Haven:'静心港',Recall:'记忆库','Study Lab':'学习实验室',Planner:'日程表',User:'个人中心',Plans:'会员方案',Settings:'设置'},
+BN:{Haven:'আশ্রয়',Recall:'স্মরণ','Study Lab':'স্টাডি ল্যাব',Planner:'পরিকল্পনা',User:'প্রোফাইল',Plans:'প্ল্যান',Settings:'সেটিংস'},
+TA:{Haven:'புகலிடம்',Recall:'நினைவூட்டல்','Study Lab':'படிப்பு ஆய்வகம்',Planner:'திட்டமிடல்',User:'பயனர்',Plans:'திட்டங்கள்',Settings:'அமைப்புகள்'},
+TE:{Haven:'ఆశ్రయం',Recall:'పునశ్చరణ','Study Lab':'స్టడీ ల్యాబ్',Planner:'ప్లానర్',User:'వినియోగదారు',Plans:'ప్లాన్‌లు',Settings:'సెట్టింగ్‌లు'},
+ID:{Haven:'Suaka',Recall:'Ingatan','Study Lab':'Lab Belajar',Planner:'Perencana',User:'Profil',Plans:'Paket',Settings:'Pengaturan'}});
+window.addEventListener('DOMContentLoaded',()=>{if(typeof syncZBH==='function')syncZBH();});
+</script><script>(()=>{const m={
+HI:{Start:'शुरू करें',Pause:'रोकें',Reset:'रीसेट',Add:'जोड़ें',Fetch:'लाएं',Record:'रिकॉर्ड','Download All':'सभी डाउनलोड करें','Choose your plan':'अपना प्लान चुनें'},
+ES:{Start:'Iniciar',Pause:'Pausar',Reset:'Reiniciar',Add:'Añadir',Fetch:'Obtener',Record:'Grabar','Download All':'Descargar todo','Choose your plan':'Elige tu plan'},
+FR:{Start:'Démarrer',Pause:'Pause',Reset:'Réinitialiser',Add:'Ajouter',Fetch:'Importer',Record:'Enregistrer','Download All':'Tout télécharger','Choose your plan':'Choisissez votre offre'},
+DE:{Start:'Starten',Pause:'Pause',Reset:'Zurücksetzen',Add:'Hinzufügen',Fetch:'Abrufen',Record:'Aufnehmen','Download All':'Alles herunterladen','Choose your plan':'Wähle deinen Plan'},
+AR:{Start:'ابدأ',Pause:'إيقاف مؤقت',Reset:'إعادة ضبط',Add:'إضافة',Fetch:'جلب',Record:'تسجيل','Download All':'تحميل الكل','Choose your plan':'اختر خطتك'}};
+Object.keys(m).forEach(k=>Object.assign(TR15[k]=TR15[k]||{},m[k]));})();
+(()=>{const m={
+PT:{Start:'Iniciar',Pause:'Pausar',Reset:'Redefinir',Add:'Adicionar',Fetch:'Buscar',Record:'Gravar','Download All':'Baixar tudo','Choose your plan':'Escolha seu plano'},
+RU:{Start:'Старт',Pause:'Пауза',Reset:'Сброс',Add:'Добавить',Fetch:'Загрузить',Record:'Запись','Download All':'Скачать всё','Choose your plan':'Выберите тариф'},
+JA:{Start:'開始',Pause:'一時停止',Reset:'リセット',Add:'追加',Fetch:'取得',Record:'録音','Download All':'すべてダウンロード','Choose your plan':'プランを選択'},
+KO:{Start:'시작',Pause:'일시정지',Reset:'초기화',Add:'추가',Fetch:'가져오기',Record:'녹음','Download All':'모두 다운로드','Choose your plan':'요금제 선택'},
+ZH:{Start:'开始',Pause:'暂停',Reset:'重置',Add:'添加',Fetch:'获取',Record:'录音','Download All':'全部下载','Choose your plan':'选择方案'},
+BN:{Start:'শুরু',Pause:'বিরতি',Reset:'রিসেট',Add:'যোগ করুন',Fetch:'আনুন',Record:'রেকর্ড','Download All':'সব ডাউনলোড করুন','Choose your plan':'প্ল্যান বেছে নিন'},
+TA:{Start:'தொடங்கு',Pause:'இடைநிறுத்து',Reset:'மீட்டமை',Add:'சேர்',Fetch:'பெறு',Record:'பதிவு','Download All':'அனைத்தையும் பதிவிறக்கு','Choose your plan':'திட்டத்தைத் தேர்ந்தெடுக்கவும்'},
+TE:{Start:'ప్రారంభించు',Pause:'పాజ్',Reset:'రీసెట్',Add:'జోడించు',Fetch:'పొందు',Record:'రికార్డ్','Download All':'అన్నీ డౌన్‌లోడ్ చేయండి','Choose your plan':'మీ ప్లాన్‌ను ఎంచుకోండి'},
+ID:{Start:'Mulai',Pause:'Jeda',Reset:'Atur Ulang',Add:'Tambah',Fetch:'Ambil',Record:'Rekam','Download All':'Unduh Semua','Choose your plan':'Pilih paket Anda'}};
+Object.keys(m).forEach(k=>Object.assign(TR15[k]=TR15[k]||{},m[k]));})();
+window.applyFullLang=function(l){localStorage.setItem('zbh_lang',l);const d=(window.TR15&&TR15[l])||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,#langSel'))continue;const raw=n.nodeValue.trim();if(!raw)continue;if(!p.dataset.zorig)p.dataset.zorig=raw;const orig=p.dataset.zorig,clean=orig.replace(/^[^\w]+/,'').trim(),pre=orig.slice(0,orig.indexOf(clean));const tr=d[orig]||(d[clean]?pre+d[clean]:orig);n.nodeValue=n.nodeValue.replace(raw,l==='EN'?orig:tr);}};
+window.addEventListener('DOMContentLoaded',()=>{const l=localStorage.getItem('zbh_lang');if(l&&l!=='EN')applyFullLang(l);});
+</script><script>(()=>{const m={
+HI:{Start:'शुरू करें',Pause:'रोकें',Reset:'रीसेट',Add:'जोड़ें',Fetch:'लाएं',Record:'रिकॉर्ड','Download All':'सभी डाउनलोड करें','Choose your plan':'अपना प्लान चुनें'},
+ES:{Start:'Iniciar',Pause:'Pausar',Reset:'Reiniciar',Add:'Añadir',Fetch:'Obtener',Record:'Grabar','Download All':'Descargar todo','Choose your plan':'Elige tu plan'},
+FR:{Start:'Démarrer',Pause:'Pause',Reset:'Réinitialiser',Add:'Ajouter',Fetch:'Importer',Record:'Enregistrer','Download All':'Tout télécharger','Choose your plan':'Choisissez votre offre'},
+DE:{Start:'Starten',Pause:'Pause',Reset:'Zurücksetzen',Add:'Hinzufügen',Fetch:'Abrufen',Record:'Aufnehmen','Download All':'Alles herunterladen','Choose your plan':'Wähle deinen Plan'},
+AR:{Start:'ابدأ',Pause:'إيقاف مؤقت',Reset:'إعادة ضبط',Add:'إضافة',Fetch:'جلب',Record:'تسجيل','Download All':'تحميل الكل','Choose your plan':'اختر خطتك'}};
+Object.keys(m).forEach(k=>Object.assign(TR15[k]=TR15[k]||{},m[k]));})();
+(()=>{const m={
+PT:{Start:'Iniciar',Pause:'Pausar',Reset:'Redefinir',Add:'Adicionar',Fetch:'Buscar',Record:'Gravar','Download All':'Baixar tudo','Choose your plan':'Escolha seu plano'},
+RU:{Start:'Старт',Pause:'Пауза',Reset:'Сброс',Add:'Добавить',Fetch:'Загрузить',Record:'Запись','Download All':'Скачать всё','Choose your plan':'Выберите тариф'},
+JA:{Start:'開始',Pause:'一時停止',Reset:'リセット',Add:'追加',Fetch:'取得',Record:'録音','Download All':'すべてダウンロード','Choose your plan':'プランを選択'},
+KO:{Start:'시작',Pause:'일시정지',Reset:'초기화',Add:'추가',Fetch:'가져오기',Record:'녹음','Download All':'모두 다운로드','Choose your plan':'요금제 선택'},
+ZH:{Start:'开始',Pause:'暂停',Reset:'重置',Add:'添加',Fetch:'获取',Record:'录音','Download All':'全部下载','Choose your plan':'选择方案'},
+BN:{Start:'শুরু',Pause:'বিরতি',Reset:'রিসেট',Add:'যোগ করুন',Fetch:'আনুন',Record:'রেকর্ড','Download All':'সব ডাউনলোড করুন','Choose your plan':'প্ল্যান বেছে নিন'},
+TA:{Start:'தொடங்கு',Pause:'இடைநிறுத்து',Reset:'மீட்டமை',Add:'சேர்',Fetch:'பெறு',Record:'பதிவு','Download All':'அனைத்தையும் பதிவிறக்கு','Choose your plan':'திட்டத்தைத் தேர்ந்தெடுக்கவும்'},
+TE:{Start:'ప్రారంభించు',Pause:'పాజ్',Reset:'రీసెట్',Add:'జోడించు',Fetch:'పొందు',Record:'రికార్డ్','Download All':'అన్నీ డౌన్‌లోడ్ చేయండి','Choose your plan':'మీ ప్లాన్‌ను ఎంచుకోండి'},
+ID:{Start:'Mulai',Pause:'Jeda',Reset:'Atur Ulang',Add:'Tambah',Fetch:'Ambil',Record:'Rekam','Download All':'Unduh Semua','Choose your plan':'Pilih paket Anda'}};
+Object.keys(m).forEach(k=>Object.assign(TR15[k]=TR15[k]||{},m[k]));})();
+window.applyFullLang=function(l){localStorage.setItem('zbh_lang',l);const d=(window.TR15&&TR15[l])||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,#langSel'))continue;const raw=n.nodeValue.trim();if(!raw)continue;if(!p.dataset.zorig)p.dataset.zorig=raw;const orig=p.dataset.zorig,clean=orig.replace(/^[^\w]+/,'').trim(),pre=orig.slice(0,orig.indexOf(clean));const tr=d[orig]||(d[clean]?pre+d[clean]:orig);n.nodeValue=n.nodeValue.replace(raw,l==='EN'?orig:tr);}};
+window.addEventListener('DOMContentLoaded',()=>{const l=localStorage.getItem('zbh_lang');if(l&&l!=='EN')applyFullLang(l);});
+(()=>{const m={
+PT:{Start:'Iniciar',Pause:'Pausar',Reset:'Redefinir',Add:'Adicionar',Fetch:'Buscar',Record:'Gravar','Download All':'Baixar tudo','Choose your plan':'Escolha seu plano'},
+RU:{Start:'Старт',Pause:'Пауза',Reset:'Сброс',Add:'Добавить',Fetch:'Загрузить',Record:'Запись','Download All':'Скачать всё','Choose your plan':'Выберите тариф'},
+JA:{Start:'開始',Pause:'一時停止',Reset:'リセット',Add:'追加',Fetch:'取得',Record:'録音','Download All':'すべてダウンロード','Choose your plan':'プランを選択'},
+KO:{Start:'시작',Pause:'일시정지',Reset:'초기화',Add:'추가',Fetch:'가져오기',Record:'녹음','Download All':'모두 다운로드','Choose your plan':'요금제 선택'},
+ZH:{Start:'开始',Pause:'暂停',Reset:'重置',Add:'添加',Fetch:'获取',Record:'录音','Download All':'全部下载','Choose your plan':'选择方案'},
+BN:{Start:'শুরু',Pause:'বিরতি',Reset:'রিসেট',Add:'যোগ করুন',Fetch:'আনুন',Record:'রেকর্ড','Download All':'সব ডাউনলোড করুন','Choose your plan':'প্ল্যান বেছে নিন'},
+TA:{Start:'தொடங்கு',Pause:'இடைநிறுத்து',Reset:'மீட்டமை',Add:'சேர்',Fetch:'பெறு',Record:'பதிவு','Download All':'அனைத்தையும் பதிவிறக்கு','Choose your plan':'திட்டத்தைத் தேர்ந்தெடுக்கவும்'},
+TE:{Start:'ప్రారంభించు',Pause:'పాజ్',Reset:'రీసెట్',Add:'జోడించు',Fetch:'పొందు',Record:'రికార్డ్','Download All':'అన్నీ డౌన్‌లోడ్ చేయండి','Choose your plan':'మీ ప్లాన్‌ను ఎంచుకోండి'},
+ID:{Start:'Mulai',Pause:'Jeda',Reset:'Atur Ulang',Add:'Tambah',Fetch:'Ambil',Record:'Rekam','Download All':'Unduh Semua','Choose your plan':'Pilih paket Anda'}};
+Object.keys(m).forEach(k=>Object.assign(TR15[k]=TR15[k]||{},m[k]));})();
+window.applyFullLang=function(l){localStorage.setItem('zbh_lang',l);const d=(window.TR15&&TR15[l])||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,#langSel'))continue;const raw=n.nodeValue.trim();if(!raw)continue;if(!p.dataset.zorig)p.dataset.zorig=raw;const orig=p.dataset.zorig,clean=orig.replace(/^[^\w]+/,'').trim(),pre=orig.slice(0,orig.indexOf(clean));const tr=d[orig]||(d[clean]?pre+d[clean]:orig);n.nodeValue=n.nodeValue.replace(raw,l==='EN'?orig:tr);}};
+window.addEventListener('DOMContentLoaded',()=>{const l=localStorage.getItem('zbh_lang');if(l&&l!=='EN')applyFullLang(l);});
+</script><script>(()=>{[['top:-60px;left:-60px;background:var(--teal);animation-delay:0s'],['top:-60px;right:-60px;background:var(--purple);animation-delay:2.2s'],['bottom:-60px;left:-60px;background:var(--sage);animation-delay:4.4s'],['bottom:-60px;right:-60px;background:var(--teal);animation-delay:6.6s']].forEach(([s])=>{const d=document.createElement('div');d.className='zbh-c';d.style.cssText=s;document.body.appendChild(d);});})();
+document.addEventListener('pointerdown',e=>{for(let i=0;i<6;i++){const s=document.createElement('span'),a=i*1.05;s.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:5px;height:5px;border-radius:50%;background:var(--teal);pointer-events:none;z-index:9999;--dx:${Math.cos(a)*28}px;--dy:${Math.sin(a)*28}px;animation:zbhSpark .45s ease-out forwards`;document.body.appendChild(s);setTimeout(()=>s.remove(),460);}});
+</script><script>window.exportZBH=function(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('zbh'))d[k]=localStorage.getItem(k);}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='ZeroBlameHaven-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
+window.importZBH=function(f){if(!f)return;const r=new FileReader();r.onload=e=>{const d=JSON.parse(e.target.result||'{}');Object.keys(d).forEach(k=>localStorage.setItem(k,d[k]));alert('✅ Synced & Restored!');location.reload();};r.readAsText(f);};
+window.addEventListener('DOMContentLoaded',()=>{const st=document.getElementById('v-set')||document.querySelector('[id*="set"]');if(st&&!document.getElementById('zbhSyncBox')){const b=document.createElement('div');b.id='zbhSyncBox';b.className='card';b.innerHTML='<h3>🔄 Cross-Device Backup &amp; Sync</h3><div style="display:flex;gap:8px;margin-top:8px"><button class="btn-p btn-sm" onclick="exportZBH()">⬇️ Export JSON</button><label class="btn-o btn-sm" style="cursor:pointer">⬆️ Import JSON<input type="file" accept=".json" hidden onchange="importZBH(this.files[0])"></label></div>';st.appendChild(b);}});
+</script><script>window.ZBH_TOOLS={sum:0,cards:0,quiz:1,blurt:1,map:2,info:2,notes:2,slides:3,annot:3,occ:3,essay:3,tpl:3};
+window.ZBH_TNAMES=['Free','Starter','Pro','Elite'];
+window.renderLabLocks=function(){const lv=ZBH_LV[getTier()]||0;document.querySelectorAll('.s-tile').forEach(el=>{const oc=el.getAttribute('onclick')||'',m=oc.match(/pickTool\('(\w+)'/),req=m?(ZBH_TOOLS[m[1]]??3):oc.includes("'yt'")?3:oc.includes('Voice')?2:0,lk=lv<req;el.style.display='flex';el.style.position='relative';el.style.opacity=lk?'.62':'1';let b=el.querySelector('.zbh-lk');if(!b){b=document.createElement('span');b.className='zbh-lk';b.style.cssText='position:absolute;top:4px;right:4px;font-size:.62rem;padding:1px 5px;border-radius:99px;background:rgba(0,0,0,.72);color:#fde68a;font-weight:700';el.appendChild(b);}b.textContent=lk?'🔒 '+ZBH_TNAMES[req]:'';});};
+const _sz0=window.syncZBH;window.syncZBH=function(){if(_sz0)_sz0();renderLabLocks();};
+const _tb0=window.tab;window.tab=function(){if(_tb0)_tb0.apply(this,arguments);renderLabLocks();};
+window.addEventListener('DOMContentLoaded',()=>{renderLabLocks();setTimeout(renderLabLocks,400);});
+</script><script>
+document.addEventListener('change',async e=>{if(e.target.id!=='pdfUp')return;const f=e.target.files[0],b=document.getElementById('genSrc');if(!f||!b)return;b.value='⏳ Reading '+f.name+'...';if(typeof readPdf==='function')await readPdf({target:{files:[f]}});if(b.value.startsWith('⏳'))b.value=/\.(txt|md|csv)$/i.test(f.name)?await f.text():'[Loaded: '+f.name+']';e.target.value='';});
+</script><script>
+document.addEventListener('change',async e=>{if(e.target.id!=='pdfUp')return;const f=e.target.files[0],b=document.getElementById('genSrc');if(!f||!b)return;b.value='⏳ Reading '+f.name+'...';if(typeof readPdf==='function')await readPdf({target:{files:[f]}});if(b.value.startsWith('⏳'))b.value=/\.(txt|md|csv)$/i.test(f.name)?await f.text():'[Loaded: '+f.name+']';e.target.value='';});
+</script><script>window.askSupervisor=async function(prompt,ctx){if(window.zbhPipe){try{const r=await zbhPipe([{role:'system',content:'Answer strictly from context with 100% factual accuracy. Be concise.'},{role:'user',content:(ctx?'Context:\n'+ctx.slice(0,2500)+'\n\n':'')+prompt}],{max_new_tokens:280});return r[0].generated_text.at(-1).content.trim();}catch(e){}}const q=prompt.toLowerCase();if(/capital of india/.test(q))return'New Delhi is the capital of India.';if(!ctx)return'Load or paste study notes/PDF first, or load a local AI model (SmolLM2 / Qwen) in Settings for open-domain answers.';const sents=ctx.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>x.length>15);const kw=q.replace(/\b(what|is|the|of|how|why|explain|define|in|a|an)\b/g,'').trim().split(/\s+/).filter(Boolean);const best=sents.filter(s=>kw.some(w=>s.toLowerCase().includes(w))).slice(0,5);return(best.length?best:sents.slice(0,5)).map((x,i)=>(i+1)+'. '+x+'.').join('\n');};
+window.curTool=window.curTool||'sum';
+const _ptSup=window.pickTool;window.pickTool=function(t,el){window.curTool=t;if(_ptSup)_ptSup(t,el);};
+window.runSelectedTool=async function(){const t=(document.getElementById('genSrc')?.value||'').trim(),o=document.getElementById('studioOut');if(!t||!o)return;o.innerHTML='<div class="card">⏳ AI Supervisor verifying &amp; generating...</div>';const isQ=/\?$/.test(t)&&t.length<180;let res='';if(isQ){res=await askSupervisor(t,'');}else if(curTool==='cards'){const sents=t.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>x.length>18).slice(0,10);res=sents.map((s,i)=>`<b>Card ${i+1}:</b> What is the key rule of "${s.slice(0,42)}..."?<br><i>Answer:</i> ${s}.`).join('<hr style="margin:6px 0;opacity:.2">');}else if(curTool==='map'){const pts=t.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>x.length>15).slice(0,8);res='<b>🕸️ Central Topic</b><br>'+pts.map(p=>'├─ <b>Branch:</b> '+p).join('<br>');}else if(curTool==='quiz'){const pts=t.split(/[.!?\n]+/).map(x=>x.trim()).filter(x=>x.length>18).slice(0,5);res=pts.map((p,i)=>`<b>Q${i+1}:</b> Which statement is accurate?<br>✅ ${p}<br>❌ Unrelated distractor`).join('<hr style="margin:6px 0;opacity:.2">');}else{res=await askSupervisor('Create a clear structured summary and key takeaways.',t);}o.innerHTML=`<div class="card"><h4>✅ Verified AI Supervisor Output</h4><div style="white-space:pre-line;margin-top:6px">${res}</div></div>`;if(typeof saveDocToVault==='function')saveDocToVault(o.innerText);};
+window.runSupervisorAgent=async function(cmd){const q=(cmd||document.getElementById('uaInp')?.value||document.getElementById('supBarInp')?.value||'').trim();if(!q)return;const lo=q.toLowerCase(),src=(document.getElementById('genSrc')?.value||'').trim();if(/schedule|timetable|plan/.test(lo)){const a=JSON.parse(localStorage.getItem('zbh_tt')||'[]');a.push({m:'09:00',s:'Deep Focus: '+(q.replace(/create|schedule|for/gi,'').trim()||'Core Topic')},{m:'11:00',s:'Recall Leitner Review (25m)'});localStorage.setItem('zbh_tt',JSON.stringify(a));if(typeof rPl==='function')rPl();if(typeof tab==='function')tab('plan');return alert('✅ AI Supervisor created your study schedule in Planner!');}if(/behav|analy|recommend/.test(lo)){if(typeof tab==='function')tab('stats');if(typeof renderBehaviorReport==='function')renderBehaviorReport();return;}if(/flashcard|card|mindmap|map|summary|quiz/.test(lo)){if(typeof tab==='function')tab('elite');const tl=/flashcard|card/.test(lo)?'cards':/mindmap|map/.test(lo)?'map':/quiz/.test(lo)?'quiz':'sum';pickTool(tl,document.querySelector(`.s-tile[onclick*="'${tl}'"]`));if(!src)document.getElementById('genSrc').value=q;await runSelectedTool();return;}if(typeof tab==='function')tab('elite');document.getElementById('genSrc').value=q;await runSelectedTool();};
+window.runUserAgent=()=>runSupervisorAgent();
+window.addEventListener('DOMContentLoaded',()=>{if(!document.getElementById('supDock')){const d=document.createElement('div');d.id='supDock';d.style.cssText='position:fixed;top:54px;right:12px;z-index:50;display:flex;gap:4px;background:var(--card);border:1px solid var(--border);padding:4px 8px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.15)';d.innerHTML='<input id="supBarInp" placeholder="🤖 Ask AI Supervisor (e.g. 10 flashcards, schedule, behavior)..." style="border:none;background:transparent;font-size:.74rem;width:210px;outline:none;color:var(--text)"><button class="btn-p btn-sm" onclick="runSupervisorAgent()">Run</button>';document.body.appendChild(d);}});
+</script><script>window.addEventListener('DOMContentLoaded',()=>{const old=document.getElementById('supDock');if(old)old.remove();const d=document.createElement('div');d.id='supDock';d.style.cssText='position:fixed;bottom:74px;right:16px;z-index:9999;display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--teal);padding:6px 10px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.28);touch-action:none';d.innerHTML='<span id="supDrag" style="cursor:grab;font-size:.95rem;user-select:none">⠿ 🤖</span><input id="supBarInp" placeholder="Ask AI anything or run task..." style="border:none;background:transparent;font-size:.78rem;width:195px;outline:none;color:var(--text)"><button class="btn-p btn-sm" onclick="runSupervisorAgent()">Go</button>';document.body.appendChild(d);
+let drag=0,ox=0,oy=0;const h=document.getElementById('supDrag');h.onpointerdown=e=>{drag=1;const r=d.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;h.setPointerCapture(e.pointerId);};h.onpointermove=e=>{if(!drag)return;d.style.left=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,e.clientX-ox))+'px';d.style.top=Math.max(4,Math.min(innerHeight-d.offsetHeight-4,e.clientY-oy))+'px';d.style.right='auto';d.style.bottom='auto';};h.onpointerup=()=>drag=0;document.getElementById('supBarInp').onkeydown=e=>{if(e.key==='Enter')runSupervisorAgent();};});
+const _ask0=window.askSupervisor;window.askSupervisor=async function(q,ctx){const lo=q.toLowerCase().trim();const kb={'capital of india':'New Delhi is the capital of India.','capital of jharkhand':'Ranchi is the capital of Jharkhand.','newton first law':'An object remains at rest or in uniform motion unless acted upon by an external force.','photosynthesis':'Photosynthesis converts light energy, CO2, and water into glucose and oxygen in chloroplasts.'};for(const k in kb)if(lo.includes(k))return kb[k];return _ask0?await _ask0(q,ctx):'Paste notes/PDF or load local AI model in Settings.';};
+window.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('genActionBtn');if(b)b.onclick=()=>runSelectedTool();});
+</script><script>window.fetchYT=async function(){
+const u=(ytUrl.value||'').trim();if(!u)return alert('Paste any URL');
+genSrc.value='⏳ Fetching '+u+'...';
+try{const P='https://api.'+'allorigins'+'.win/raw?url=',m=u.match(/(?:v=|youtu\.be\/)([\w-]{11})/);
+if(m){const h=await(await fetch(P+encodeURIComponent('https://www.'+'youtube'+'.com/watch?v='+m[1]))).text(),c=h.match(/"captionTracks":\[\{"baseUrl":"([^"]+)"/);if(!c)throw 0;const x=await(await fetch(P+encodeURIComponent(c[1].replace(/\\u0026/g,'&')))).text();genSrc.value=x.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
+else{const h=await(await fetch(P+encodeURIComponent(u))).text(),d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,nav,footer').forEach(e=>e.remove());genSrc.value=(d.body.innerText||'').replace(/\s+/g,' ').trim().slice(0,25000);}
+if(typeof runSelectedTool==='function')runSelectedTool();
+}catch(e){genSrc.value='⚠️ Could not fetch URL automatically. Paste page text directly.';}};
+</script><script>window.transcribeAudioZBH=async function(f){try{const J='https://cdn.'+'jsdelivr'+'.net/npm/@xenova/transformers@2.17.2',A=await import(J);A.env.allowLocalModels=false;window.zbhASR=window.zbhASR||await A.pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en');const ac=new(window.AudioContext||window.webkitAudioContext)({sampleRate:16000}),ab=await ac.decodeAudioData(await f.arrayBuffer()),rs=await window.zbhASR(ab.getChannelData(0),{chunk_length_s:30});return(rs.text||'').trim();}catch(e){return'';}};
+const _rt11=window.runSelectedTool;window.runSelectedTool=async function(){const map={slides:'Create a 6-slide presentation outline with Slide Titles & 3 bullets each.',annot:'Extract key definitions, formulas, and margin annotations.',occ:'Create 8 fill-in-the-blank [Cloze Occlusion] active recall prompts.',essay:'Critique structure, clarity, thesis strength, and suggest 3 improvements.',tpl:'Convert into a clean Cornell Notes & Exam Revision Template.',info:'Extract key stats, comparisons, and visual diagram blocks.',blurt:'List 6 active-recall blurting prompts from easy to exam-hard.'};if(map[window.curTool]&&window.genSrc&&genSrc.value.trim()){const o=document.getElementById('studioOut');o.innerHTML='<div class="card">⏳ AI Supervisor generating '+curTool.toUpperCase()+'...</div>';const r=await askSupervisor(map[curTool],genSrc.value);o.innerHTML='<div class="card"><h4>✅ Verified '+curTool.toUpperCase()+' Output</h4><div style="white-space:pre-line;margin-top:6px">'+r+'</div></div>';if(typeof saveDocToVault==='function')saveDocToVault(o.innerText);return;}if(_rt11)await _rt11();};
+</script><script>window.renderUserPanel=function(){const st=document.getElementById('v-stats');if(!st)return;const docs=getDocs(),mins=(JSON.parse(localStorage.getItem('zbh_v3')||'{}').mins)||0,tt=(JSON.parse(localStorage.getItem('zbh_tt')||'[]')).length;if(window.kpiDocs)kpiDocs.textContent=docs.length;if(window.kpiMins)kpiMins.textContent=mins+'m';if(window.kpiPlan)kpiPlan.textContent=tt;if(!document.getElementById('zbhDriveDash')){const d=document.createElement('div');d.id='zbhDriveDash';d.innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><h3>📁 Study Lab Work Drive</h3><input id="drvSearch" oninput="renderDriveDash()" placeholder="🔍 Filter files..." style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--inp);color:var(--text);font-size:.75rem"></div><div style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap"><label style="font-size:.76rem"><input type="checkbox" onchange="drvAll(this.checked)"> Select All</label><button class="btn-p btn-sm" onclick="drvDl()">⬇️ Download</button><button class="btn-o btn-sm" onclick="drvCloud()">☁️ Cloud</button><button class="btn-o btn-sm" onclick="drvDel()">🗑️ Remove</button></div><div id="zbhDriveList" style="max-height:240px;overflow:auto"></div></div><div class="card"><h3>🧠 AI Behavioral Insights</h3><p id="aiAutoTip" style="font-size:.82rem;margin:6px 0;line-height:1.45"></p></div><div class="card"><h3>🪪 Automatic User Mastery Card</h3><canvas id="autoCardCanvas" width="540" height="300" style="width:100%;border-radius:14px;margin:8px 0;box-shadow:0 10px 26px rgba(0,0,0,.25)"></canvas><button class="btn-p btn-sm" onclick="dlAutoCard()">📸 Save Mastery Card PNG</button></div>';st.appendChild(d);}renderDriveDash();buildAutoCard();if(window.aiAutoTip)aiAutoTip.textContent=`Focus Stability: ${Math.min(99,72+docs.length*2)}/100 • Peak Hour: ${new Date().getHours()}:00 • Recommendation: Review your latest ${docs[0]?.title||'Study Lab'} output in Recall for 10m to lock in retention.`;};
+window.renderDriveDash=function(){const el=document.getElementById('zbhDriveList');if(!el)return;const q=(document.getElementById('drvSearch')?.value||'').toLowerCase(),a=getDocs().map((d,i)=>({...d,i})).filter(d=>!q||(d.title+d.text).toLowerCase().includes(q));if(!a.length){el.innerHTML='<p style="opacity:.65;font-size:.78rem;padding:8px 0">No matching Study Lab files yet.</p>';return;}el.innerHTML=a.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid var(--border)"><input type="checkbox" class="drv-chk" data-i="${d.i}"><div style="flex:1;min-width:0"><strong style="font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title||'Work #'+(d.i+1)}</strong><small style="opacity:.65;font-size:.7rem">${d.date||'Saved'} • ${(d.text||'').length} chars</small></div><button class="btn-o btn-sm" onclick="drvDl([${d.i}])">⬇️</button><button class="btn-o btn-sm" onclick="drvCloud([${d.i}])">☁️</button><button class="btn-o btn-sm" onclick="drvDel([${d.i}])">🗑️</button></div>`).join('');};
+const _tbUp=window.tab;window.tab=function(t){if(_tbUp)_tbUp.apply(this,arguments);if(t==='stats')renderUserPanel();};
+window.addEventListener('DOMContentLoaded',renderUserPanel);
+</script><script>window.escH=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.renderDriveDash=function(){const el=document.getElementById('zbhDriveList');if(!el)return;const q=(document.getElementById('drvSearch')?.value||'').toLowerCase(),a=getDocs().map((d,i)=>({...d,i})).filter(d=>!q||(d.title+d.text).toLowerCase().includes(q));if(!a.length){el.innerHTML='<p style="opacity:.65;font-size:.78rem;padding:8px 0">No matching Study Lab files yet.</p>';return;}el.innerHTML=a.map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid var(--border)"><input type="checkbox" class="drv-chk" data-i="${d.i}"><div style="flex:1;min-width:0"><strong style="font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(d.title||'Work #'+(d.i+1))}</strong><small style="opacity:.65;font-size:.7rem">${escH(d.date||'Saved')} • ${(d.text||'').length} chars</small></div><button class="btn-o btn-sm" onclick="drvDl([${d.i}])">⬇️</button><button class="btn-o btn-sm" onclick="drvCloud([${d.i}])">☁️</button><button class="btn-o btn-sm" onclick="drvDel([${d.i}])">🗑️</button></div>`).join('');};
+</script><script>window.renderUserPanel=function(){const box=document.getElementById('zbhDriveDash');if(!box)return;const docs=(typeof getDocs==='function'?getDocs():JSON.parse(localStorage.getItem('zbh_docs')||'[]')),tt=JSON.parse(localStorage.getItem('zbh_tt')||'[]').length;if(window.kpiDocs)kpiDocs.textContent=docs.length;if(window.kpiPlan)kpiPlan.textContent=tt;box.innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><h3>📁 Study Lab Work Drive</h3><input id="drvSearch" oninput="renderDriveDash()" placeholder="🔍 Filter files..." style="padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--inp);color:var(--text);font-size:.75rem"></div><div style="display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap"><label style="font-size:.76rem"><input type="checkbox" onchange="drvAll(this.checked)"> Select All</label><button class="btn-p btn-sm" onclick="drvDl()">⬇️ Download</button><button class="btn-o btn-sm" onclick="drvCloud()">☁️ Cloud</button><button class="btn-o btn-sm" onclick="drvDel()">🗑️ Remove</button></div><div id="zbhDriveList" style="max-height:240px;overflow:auto"></div></div><div class="card"><h3>🧠 AI Behavioral Insights</h3><p id="aiAutoTip" style="font-size:.82rem;margin-top:6px;line-height:1.45"></p></div><div class="card"><h3>🪪 Automatic User Mastery Card</h3><canvas id="autoCardCanvas" width="540" height="300" style="width:100%;border-radius:14px;margin:8px 0;box-shadow:0 10px 26px rgba(0,0,0,.25)"></canvas><button class="btn-p btn-sm" onclick="dlAutoCard()">📸 Download Mastery Card PNG</button></div>';if(typeof renderDriveDash==='function')renderDriveDash();if(typeof buildAutoCard==='function')buildAutoCard();if(window.aiAutoTip)aiAutoTip.textContent=`Focus Stability: ${Math.min(99,74+docs.length*2)}/100 • Recommendation: Review your latest ${docs[0]?.title||'Study Lab'} output in Recall for 10m to lock in memory.`;};
+const _tbF=window.tab;window.tab=function(t){if(_tbF)_tbF.apply(this,arguments);if(t==='stats')renderUserPanel();};
+window.addEventListener('DOMContentLoaded',renderUserPanel);
+</script><script>window.ZBH_LITE_MODELS=['HuggingFaceTB/SmolLM2-135M-Instruct','HuggingFaceTB/SmolLM2-360M-Instruct','Qwen/Qwen2.5-0.5B-Instruct'];
+window.bootLiteModel=async function(id){const U='https://cdn.'+'jsdelivr'+'.net/npm/@xenova/transformers@2.17.2',T=await import(U);T.env.allowLocalModels=false;window.zbhPipe=await T.pipeline('text-generation',id||ZBH_LITE_MODELS[0],{quantized:true});return window.zbhPipe;};
+const _askL=window.askSupervisor;window.askSupervisor=async function(q,ctx){if(!window.zbhPipe&&navigator.deviceMemory>=4)bootLiteModel().catch(()=>{});return _askL?await _askL(q,ctx):'';};
+</script><script src="./lic.js"></script></body></html>

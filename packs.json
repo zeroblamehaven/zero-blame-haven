@@ -1,0 +1,32 @@
+{
+  "version": "Dec 2026 Drop",
+  "packs": [
+    {
+      "id": "burnout",
+      "label": "🪫 Burnout Reset",
+      "steps": [
+        "Drink 1 glass of water & close extra tabs",
+        "Pick ONE tiny 15m task only",
+        "Leave everything else for tomorrow guilt-free"
+      ]
+    },
+    {
+      "id": "study",
+      "label": "📚 Exam Sprint",
+      "steps": [
+        "Skim chapter headings for 10m",
+        "Do 1 active-recall brain dump on paper",
+        "Solve 3 practice questions without notes"
+      ]
+    },
+    {
+      "id": "deepcode",
+      "label": "💻 Coding Unblock",
+      "steps": [
+        "Write 1 comment describing the bug in plain English",
+        "Test just ONE function for 15 minutes",
+        "Commit progress even if incomplete"
+      ]
+    }
+  ]
+}
